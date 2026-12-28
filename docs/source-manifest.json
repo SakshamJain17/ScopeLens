@@ -1,0 +1,47 @@
+[
+  {
+    "repository": "https://github.com/Aman-2311/briefready-cybertron.git",
+    "commit": "7a6fcf7eed283f264661f51505a53c32db31bcea",
+    "licenseFile": false
+  },
+  {
+    "repository": "https://github.com/John-Varghese-EH/BriefReady.git",
+    "commit": "d5f630ab55ec720a9c9d5755a665c5179e55bc15",
+    "licenseFile": true
+  },
+  {
+    "repository": "https://github.com/ShreyaSingh0210/BriefReady.git",
+    "commit": "8a498d26ba40e1cde09942a922c31f01f8870a91",
+    "licenseFile": false
+  },
+  {
+    "repository": "https://github.com/Tejareddy-123-la/Brief-Ready-AKATSUKI.git",
+    "commit": "4afd423db585c953397b30cd442716d4334cec4a",
+    "licenseFile": true
+  },
+  {
+    "repository": "https://github.com/ggoswami777/BriefReady.git",
+    "commit": "436977bfe905e3e73f9c18c7182f91a5a16697a8",
+    "licenseFile": false
+  },
+  {
+    "repository": "https://github.com/hridaydedhia/BriefReady_BroWeCooked.git",
+    "commit": "553985b9b737fc62958f26eaed47385bd194e5d8",
+    "licenseFile": false
+  },
+  {
+    "repository": "https://github.com/rohitbuildsdev/BriefReady.git",
+    "commit": "79b553f6dbc1ab5bf0e485ba28c1e14061faf935",
+    "licenseFile": false
+  },
+  {
+    "repository": "https://github.com/shubham392007-sketch/CodeAstra-BriefReady.git",
+    "commit": "76eec6194aa30bcee8a2fcc55e94ce7769032f31",
+    "licenseFile": false
+  },
+  {
+    "repository": "https://github.com/vaishnavi-codes07/BriefReady_Round3.git",
+    "commit": "9d0d15fd1ba227311ea9602c3915015da36d51bf",
+    "licenseFile": false
+  }
+]

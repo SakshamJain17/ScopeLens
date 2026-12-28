@@ -1,0 +1,333 @@
+{
+  "version": 4,
+  "terms": [
+    {
+      "term": "modern",
+      "category": "style"
+    },
+    {
+      "term": "simple",
+      "category": "scope"
+    },
+    {
+      "term": "asap",
+      "category": "time"
+    },
+    {
+      "term": "quickly",
+      "category": "time"
+    },
+    {
+      "term": "soon",
+      "category": "time"
+    },
+    {
+      "term": "nice",
+      "category": "style"
+    },
+    {
+      "term": "clean",
+      "category": "style"
+    },
+    {
+      "term": "professional",
+      "category": "style"
+    },
+    {
+      "term": "basic",
+      "category": "scope"
+    },
+    {
+      "term": "user-friendly",
+      "category": "style"
+    },
+    {
+      "term": "easy to use",
+      "category": "style"
+    },
+    {
+      "term": "engaging",
+      "category": "style"
+    },
+    {
+      "term": "intuitive",
+      "category": "style"
+    },
+    {
+      "term": "premium",
+      "category": "style"
+    },
+    {
+      "term": "dynamic",
+      "category": "style"
+    },
+    {
+      "term": "seamless",
+      "category": "style"
+    },
+    {
+      "term": "high-quality",
+      "category": "style"
+    },
+    {
+      "term": "polished",
+      "category": "style"
+    },
+    {
+      "term": "vibrant",
+      "category": "style"
+    },
+    {
+      "term": "minimal",
+      "category": "style"
+    },
+    {
+      "term": "elegant",
+      "category": "style"
+    },
+    {
+      "term": "contemporary",
+      "category": "style"
+    },
+    {
+      "term": "eye-catching",
+      "category": "style"
+    },
+    {
+      "term": "visually appealing",
+      "category": "style"
+    },
+    {
+      "term": "visually engaging",
+      "category": "style"
+    },
+    {
+      "term": "visually striking",
+      "category": "style"
+    },
+    {
+      "term": "delightful",
+      "category": "style"
+    },
+    {
+      "term": "sleek",
+      "category": "style"
+    },
+    {
+      "term": "stylish",
+      "category": "style"
+    },
+    {
+      "term": "persuasive",
+      "category": "style"
+    },
+    {
+      "term": "compelling",
+      "category": "style"
+    },
+    {
+      "term": "lean",
+      "category": "scope"
+    },
+    {
+      "term": "lightweight",
+      "category": "scope"
+    },
+    {
+      "term": "robust",
+      "category": "scope"
+    },
+    {
+      "term": "streamline",
+      "category": "scope"
+    },
+    {
+      "term": "minor tweaks",
+      "category": "scope"
+    },
+    {
+      "term": "super simple",
+      "category": "scope"
+    },
+    {
+      "term": "simplifying",
+      "category": "scope"
+    },
+    {
+      "term": "enhanced",
+      "category": "scope"
+    },
+    {
+      "term": "immediately",
+      "category": "time"
+    },
+    {
+      "term": "fast",
+      "category": "time"
+    },
+    {
+      "term": "fast-paced",
+      "category": "time"
+    },
+    {
+      "term": "sensible time frame",
+      "category": "time"
+    },
+    {
+      "term": "affordable",
+      "category": "budget"
+    },
+    {
+      "term": "negotiable",
+      "category": "budget"
+    },
+    {
+      "term": "good offer",
+      "category": "budget"
+    },
+    {
+      "term": "nothing too crazy",
+      "category": "scope"
+    },
+    {
+      "term": "nothing fancy",
+      "category": "scope"
+    },
+    {
+      "term": "anything fancy",
+      "category": "scope"
+    },
+    {
+      "term": "just like",
+      "category": "scope"
+    },
+    {
+      "term": "automatically",
+      "category": "scope"
+    },
+    {
+      "term": "offline-first",
+      "category": "scope"
+    },
+    {
+      "term": "cute",
+      "category": "style"
+    },
+    {
+      "term": "high-converting",
+      "category": "style"
+    },
+    {
+      "term": "like my competitor",
+      "category": "scope"
+    },
+    {
+      "term": "jaldi se",
+      "category": "time"
+    },
+    {
+      "term": "jaldi",
+      "category": "time"
+    },
+    {
+      "term": "thoda simple",
+      "category": "scope"
+    },
+    {
+      "term": "ekdam simple",
+      "category": "scope"
+    },
+    {
+      "term": "thoda modern",
+      "category": "style"
+    },
+    {
+      "term": "accha sa",
+      "category": "style"
+    },
+    {
+      "term": "achha sa",
+      "category": "style"
+    },
+    {
+      "term": "zyada fancy nahi",
+      "category": "scope"
+    },
+    {
+      "term": "zyada complicated nahi",
+      "category": "scope"
+    },
+    {
+      "term": "normal sa",
+      "category": "scope"
+    },
+    {
+      "term": "sasta",
+      "category": "budget"
+    },
+    {
+      "term": "kam budget",
+      "category": "budget"
+    },
+    {
+      "term": "budget-friendly",
+      "category": "budget"
+    },
+    {
+      "term": "budget friendly",
+      "category": "budget"
+    },
+    {
+      "term": "moderne",
+      "category": "style"
+    },
+    {
+      "term": "abordable",
+      "category": "budget"
+    },
+    {
+      "term": "rapide",
+      "category": "time"
+    },
+    {
+      "term": "rápido",
+      "category": "time"
+    },
+    {
+      "term": "sencillo",
+      "category": "scope"
+    },
+    {
+      "term": "económico",
+      "category": "budget"
+    },
+    {
+      "term": "nothing complicated",
+      "category": "scope"
+    },
+    {
+      "term": "nothing major",
+      "category": "scope"
+    },
+    {
+      "term": "pretty basic",
+      "category": "scope"
+    },
+    {
+      "term": "not too expensive",
+      "category": "budget"
+    },
+    {
+      "term": "reasonable price",
+      "category": "budget"
+    },
+    {
+      "term": "flexible timeline",
+      "category": "time"
+    },
+    {
+      "term": "whenever possible",
+      "category": "time"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.sources/
+.env*
+!.env.example
+*.tsbuildinfo
+output/
+.playwright-cli/
+public/source.zip
+public/pdf.worker.min.mjs
+.DS_Store
+
+# Local design research and hosting metadata
+.superdesign/
+.vercel/
