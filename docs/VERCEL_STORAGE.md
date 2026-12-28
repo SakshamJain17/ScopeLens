@@ -10,7 +10,7 @@ These allowances are shared and finite. The snapshot adapter favors correctness 
 
 ## State transition
 
-1. Server retrieves `scopelens/v1/production.json` from the **private** store with `useCache: false`. Preview branch snapshots use a different namespace.
+1. Server retrieves `scopelens/v1/production.json` from the **private** store with `useCache: false` and `Accept-Encoding: identity`. Compressed responses can expose weak representation ETags; the adapter requires a strong object ETag and refuses weak validators. Preview branch snapshots use a different namespace.
 2. The bounded envelope contains the SQLite bytes and private link-recovery key. Original owner isolation, review gates, normalized records and immutable snapshots are reused unchanged. Secrets never pass through a public download endpoint.
 3. A unique 0700 temporary directory receives the bounded database/key with 0600 files. SQLite transactions run synchronously against this isolated copy. Scratch files are closed and removed after every request.
 4. A successful mutation publishes only after Blob accepts a conditional write against the ETag read in step 1. First creation uses overwrite-disabled semantics. Concurrent publication produces 409; the caller reloads before retrying. A failed upload never returns save success.

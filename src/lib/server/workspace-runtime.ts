@@ -35,10 +35,20 @@ export function blobSnapshotIO(): SnapshotIO {
         const result = await get(pathname, {
           access: "private",
           useCache: false,
+          // Compression can turn the representation ETag into a weak validator.
+          // CAS must use the original object's strong ETag, not W/"...".
+          headers: { "Accept-Encoding": "identity" },
         });
         if (!result) return null;
         if (result.statusCode !== 200)
           throw new Error("Unexpected storage response");
+        if (!result.blob.etag || result.blob.etag.startsWith("W/")) {
+          await result.stream.cancel();
+          throw new WorkspaceError(
+            "Hosted storage did not return a stable object version. Retry after reloading.",
+            503,
+          );
+        }
         const reader = result.stream.getReader();
         const chunks: Uint8Array[] = [];
         let size = 0;
@@ -66,7 +76,7 @@ export function blobSnapshotIO(): SnapshotIO {
         await put(pathname, Buffer.from(bytes), {
           access: "private",
           addRandomSuffix: false,
-          contentType: "application/json",
+          contentType: "application/octet-stream",
           allowOverwrite: expectedETag !== null,
           ...(expectedETag ? { ifMatch: expectedETag } : {}),
         });
