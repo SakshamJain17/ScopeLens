@@ -32,3 +32,7 @@ Dependencies retain their individual licenses; the npm lockfile identifies insta
 ## Submission integrity
 
 The official brief requires disclosure of reused material and significant AI assistance, accurate participant contributions and work within the event's authorized build window. ByteCoders should retain these disclosures and verify its event dates. No user interviews, impact measurements, live-provider success, cloud deployment or team-member identities are fabricated in this project.
+
+## Unified workspace upgrade
+
+The later review covered eighteen unique supplied repositories; file provenance is recorded in `docs/competitive-review-manifest.json`. New conversation/domain modules, normalized transactional project service, client-link/reply-review routes, scope entry/version commands, scope pack exporter and new tests were written for ScopeLens with Codex assistance against the existing contracts. No additional third-party source was copied in this upgrade. The nine historically adapted sources above remain credited and their licenses preserved. Competitor test counts, live deployments and research results are not claimed as ScopeLens evidence.

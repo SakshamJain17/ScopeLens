@@ -1,6 +1,6 @@
 # Round 3 commitments
 
-These are the three major improvements selected for Round 3. They extend the working Round 2 product; they are not claimed as shipped. The team should use these exact commitments in the official submission. This file is a repository record, not an event-form submission.
+These are the exact three major improvements selected for Round 3. Their local implementations are now present; external deployment and independent user verification remain pending. The team should use these exact commitments in the official submission. This file is a repository record, not an event-form submission.
 
 ## 1. Direct hosted client clarification
 
@@ -11,7 +11,7 @@ Acceptance criteria:
 - A client can submit a partial reply from another device. The builder can reopen the project and see the persisted reply as pending, linked to the original question.
 - A pending reply never modifies the brief or approved baseline automatically. Invalid, expired or revoked links produce a clear error, and access tests verify project isolation.
 
-Needs a persistent database and owner access controls. No cloud persistence or direct submission is claimed in the current release.
+Implemented locally through transactional SQLite, owner capability isolation, expiring/revocable client links, pending partial responses and explicit apply/reject. Cross-browser local submission is verified. External multi-device hosting is not yet deployed.
 
 ## 2. Evidence-based conversation reconciliation
 
@@ -22,7 +22,7 @@ Acceptance criteria:
 - For the supported evaluation cases, contradictory budgets, deadlines, inclusions and exclusions appear as unresolved conflicts with earlier and later evidence side by side. The builder can keep the earlier decision, apply the reviewed later one or ask again.
 - Uncertain replies and builder notes do not become client facts. Publish the labeled evaluation fixtures and actual results, including misses and limitations; do not inherit reference-project benchmarks.
 
-The current product has single-request evidence and manual earlier/pending answer comparison. Multi-message reconciliation and its evaluation are future work.
+Implemented in the Conversation view with supplied sender labels, per-message quote offsets, duplicate handling and explicit supported conflict decisions. Automated fictional conversation cases pass; general multilingual semantics and independent human adjudication remain unverified.
 
 ## 3. Precise scope-version comparison
 
@@ -33,8 +33,12 @@ Acceptance criteria:
 - In a request containing Home, Menu and Contact pages, a reviewed removal of Contact removes only Contact. Omission from a later message never removes a deliverable by itself. Exclusion reversals and conflicting terms remain visible for review.
 - Export a change proposal and version comparison with builder-entered fee/timing terms. Only a supplied, reviewed approval advances selected changes; earlier versions remain intact and replayable.
 
-The current product already has baselines, exclusion reversal detection, proposals and replay. Precise partial removal and item-level historical diff are future work.
+Implemented with stable scope entries, supported named-page decomposition, exact partial removals, exclusion reversals, version-bound proposals and arbitrary two-version comparison. Unsupported or ambiguous changes require clarification; no universal semantic diff is claimed.
 
 ## Completion standard
 
 Each improvement requires a working deployed workflow, corresponding source code, reproducible tests and a demo using fresh input. Documentation alone does not count as delivery. Changes to these commitments should be agreed by the team before the official submission, rather than silently changing the Round 3 target later.
+
+## Current completion boundary
+
+All three feature areas are implemented and tested locally in the unified workspace. The deployed-workflow completion requirement above remains pending an approved persistent host and external verification. The existing Vercel site has not been changed. Independent user sessions, human adjudication and live model validation must be supplied as real evidence before claiming them.

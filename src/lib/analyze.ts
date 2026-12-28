@@ -15,7 +15,7 @@ import { isExplicitExclusion } from "./engine/exclusions";
 const feature =
   /\b(website|web app|mobile app|landing page|pages?|store|shop|portfolio|logo|brand|posts?|screens?|booking|payments?|checkout|cart|search|filters?|dashboard|login|contact form|gallery|blog|notifications?|products?|upload|integration|Android|iOS)\b/i;
 const tentative =
-  /\b(maybe|perhaps|possibly|ideally|might|could|around|roughly|approximately|optional|or|not sure|if possible|TBD|as needed)\b|\babout\s+(?:\d|a (?:week|month)|one|two|three)/i;
+  /\b(maybe|perhaps|possibly|ideally|might|could|around|roughly|approximately|optional|or|not sure|if|unless|subject to|depending on|would|consider|later|eventually|potentially|TBD|as needed)\b|\babout\s+(?:\d|a (?:week|month)|one|two|three)/i;
 
 function decisionSettled(key: string, quote: string) {
   if (/content_owner|raw_assets_owner|client_inputs/.test(key))
@@ -53,7 +53,12 @@ function offlineCandidates(text: string): RawCandidateItem[] {
       /\b(?:I|we|client|you|our team)\s+(?:will |shall )?(?:provide|supply|write|send|approve|handle)\b/i.test(
         span.text,
       );
-    if (!feature.test(span.text) && !budget && !date && !owner) return [];
+    const exclusion =
+      /^(?:no|without|excluded|out of scope)\b|\bnot (?:included|required)\b/i.test(
+        span.text,
+      );
+    if (!feature.test(span.text) && !budget && !date && !owner && !exclusion)
+      return [];
     const vague = detectVagueWords(span.text).length > 0;
     const status =
       vague ||
@@ -77,13 +82,14 @@ function offlineCandidates(text: string): RawCandidateItem[] {
       )?.key ?? null;
     return [
       {
-        category: budget
-          ? "constraint"
-          : date
-            ? "date"
-            : owner
-              ? "responsibility"
-              : "deliverable",
+        category:
+          budget || exclusion
+            ? "constraint"
+            : date
+              ? "date"
+              : owner
+                ? "responsibility"
+                : "deliverable",
         status,
         label: span.text,
         quote: span.text,
@@ -106,12 +112,24 @@ export function compileAnalysis(
 ): Analysis {
   const start = performance.now();
   const detected = detectProjectType(original);
-  const raw = aiCandidates ?? offlineCandidates(original);
+  const local = offlineCandidates(original);
+  const raw = aiCandidates
+    ? [
+        ...aiCandidates,
+        ...local.filter(
+          (c) =>
+            (/^(?:no|without|excluded)\b|not included/i.test(c.quote) ||
+              c.status === "Unclear") &&
+            !aiCandidates.some((a) => a.quote === c.quote),
+        ),
+      ]
+    : local;
   const verified = verifyExtractedItems(original, raw);
   // A quote's existence is necessary, but does not prove an AI paraphrase.
   // Literal quotes are the displayed and exported facts; paraphrases are never promoted.
   for (const [index, item] of verified.items.entries()) {
     item.id = `req-${index + 1}`;
+    if(aiCandidates && !item.wasDemoted){item.note=null;item.why="Provider candidate matched to original source; human review is still required.";}
     if (!item.quote || item.wasDemoted) continue;
     const exact = verifyQuote(
       original,
@@ -138,9 +156,8 @@ export function compileAnalysis(
     const context = (left + item.quote + right).trim();
     const negative = /\b(?:no|without|not|never|don.t|do not)\b/i;
     if (
-      negative.test(context) &&
-      !negative.test(item.quote) &&
-      ["feature", "deliverable"].includes(item.category)
+      (negative.test(context) || tentative.test(context)) &&
+      !negative.test(item.quote)
     ) {
       const contextStart = original.indexOf(
         context,
@@ -155,6 +172,28 @@ export function compileAnalysis(
           status: "Unclear",
           note: "Source context includes negation. Review the full clause before including this feature.",
         });
+    }
+    const background =
+      /\b(?:existing|currently|already|reference only|competitor)\b/i.test(
+        item.quote,
+      ) &&
+      !/\b(?:build|create|add|replace|fix|redesign|implement|migrate|needs?|wants?|requires?)\b/i.test(
+        item.quote,
+      );
+    const suggestion = /^(?:freelancer|developer|builder|designer)\s*:/i.test(
+      item.quote,
+    );
+    if (background) {
+      item.category = "context";
+      item.coveredDecisionKey = null;
+      item.note = "Background context, not a new deliverable.";
+    }
+    if (suggestion) {
+      item.status = "Unclear";
+      item.category = "context";
+      item.coveredDecisionKey = null;
+      item.note =
+        "Builder suggestion. Client agreement has not been established.";
     }
     const normalized = normalizeWithOffsets(item.quote).text;
     const vague =
@@ -183,7 +222,7 @@ export function compileAnalysis(
   const gaps = analyzeGaps({
     cleanText: original,
     projectType: detected.projectType,
-    verifiedItems: verified.items.filter(item => !item.wasDemoted),
+    verifiedItems: verified.items.filter((item) => !item.wasDemoted),
     vagueHits: detectVagueWords(original),
     prescan: runPrescan(original),
     isRuleOnly: false,

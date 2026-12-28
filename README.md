@@ -1,80 +1,86 @@
 # ScopeLens
 
-[Open ScopeLens](https://scopelens-app.vercel.app) · [Workspace](https://scopelens-app.vercel.app/workspace) · [Product checklist](docs/PRODUCT_CHECKLIST.md)
+**Evidence before agreement.** A source-linked scope workspace by ByteCoders.
 
-**Evidence before agreement.** A project-scope intelligence workspace by **ByteCoders**.
+ScopeLens turns client messages into reviewable requirements, exclusions and questions, brings client answers back for explicit review, and records precise scope versions. Local analysis works without an AI account. n8n and Adaption are optional experiments, not product dependencies.
 
-ScopeLens turns a vague client request into source-linked requirements, open decisions, prioritized questions and an editable brief. A decision graph explains suggested planning relationships; dated baselines and reviewed change proposals keep later requests in context.
+## Run it
 
-## Run locally
-
-Use Node.js 22.23 or newer and npm. From this directory:
+Use Node.js **22.23.2 or newer** and npm:
 
 ```sh
 npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000) for the interactive scope introduction, or [/workspace](http://127.0.0.1:3000/workspace) for the product. The initial Lumina Studio project is a clearly labeled fictional example analyzed by the actual local engine. No API key or account is needed for local analysis.
+Open [localhost:3000/workspace](http://127.0.0.1:3000/workspace). Try the clearly fictional Lumina sample, or select **New project**. No provider key is required. `zip` is required for the source archive (preinstalled on this development Mac; install it on other hosts).
 
-For a production build:
+For a local production build:
 
 ```sh
 npm run build
 npm start
 ```
 
-The build creates a source archive at `/source.zip`. The archive command uses `zip`, available on the development Mac; install that command on Linux build hosts if missing. No private environment file is included.
+Project storage starts automatically in private `.scopelens/workspace.sqlite`. Keep the accompanying `.key` file with the database. Both are ignored by Git and excluded from `/source.zip`. Node's experimental built-in SQLite warning is expected. Data is not encrypted at rest; use a private disk/volume and export backups before clearing cookies or changing machines.
 
-## Optional Gemini configuration
+The previously published Vercel URL runs an earlier build. **This update has not been deployed.** Shared-state APIs deliberately reject ephemeral Vercel/Lambda storage; browser analysis remains available there. Use an approved persistent backend before an external client handoff. [Hosting and recovery instructions](docs/WORKSPACE_SETUP.md).
 
-Create `.env.local` from `.env.example` and set `GEMINI_API_KEY`. `GEMINI_MODEL` defaults to `gemini-2.5-flash`; select a model enabled for your key if necessary. Restart the server after editing environment settings. Never use a `NEXT_PUBLIC_` prefix for credentials.
+## The complete journey
 
-On Vercel, configure GEMINI_API_KEY in the project environment variables and redeploy. Provider keys are server-only; there is no Settings page or browser key-entry field. New requests default to Gemini when the server reports a configured key; otherwise the local scanner remains available. Configuration checks presence, not validity; a real analysis verifies provider access.
+1. **Capture:** paste a brief, import PDF/TXT/MD/EML, or supply labeled messages such as `Client (Maya): ...` and `Freelancer (Alex): ...`. Review document extraction locally. Conversation bodies are limited to 5,000 combined characters and 50 messages.
+2. **Inspect:** use Decision graph and Evidence ledger. Source quotes retain UTF-16 offsets and message attribution. Background context and builder suggestions stay separate from client scope. Confirmed means explicitly stated, not authenticated agreement.
+3. **Reconcile:** add a message in Conversation. Supported conflicting budgets, deadlines and inclusion/exclusion decisions appear together. Keep earlier, use later or ask again explicitly. Source changes reset working approvals/review and revoke old question links; earlier baselines remain intact.
+4. **Clarify:** review the top five suggested questions, edit/select them, then create a hosted client link. Open it in another browser: send partial answers or “Not sure yet.” Refresh replies in the builder workspace. Apply or reject each response after review. A response never changes a baseline automatically.
+5. **Review:** mark each evidence item and open decision as reviewed. Unknown decisions may remain unknown. Save explicitly to retain working state.
+6. **Baseline:** use Project brief to record a reviewed snapshot. The backend owns versions, checks revisions and rejects stale actions. Generic saves cannot rewrite approvals or earlier snapshots.
+7. **Change:** in Scope guard, preview a follow-up. Select definite changes, review builder-entered fee/timing terms and a supplied approval record. Removing Contact from Home/Menu/Contact removes only Contact. Omission alone is not a removal. Discarding a preview leaves the baseline unchanged.
+8. **Handoff:** export a styled client scope pack (HTML, printable to PDF), Markdown or a full private JSON backup. The client pack omits internal notes and full source messages; the evidence appendix still includes selected supporting quotations.
 
-Choose **Gemini + verification** when analyzing a new request. Common contact details are masked in the browser before text requests. Provider failures are surfaced clearly; select the local scanner to continue without sending another external request. Local mode is deterministic and does not secretly call a provider.
+The portable answer-file handoff remains available as an offline fallback. `/processing` redirects to `/workspace`; it is no longer a separate product journey.
 
-## Complete workflow
-
-1. **Capture:** use New project, paste text, select a fictional example, or import PDF/TXT/MD/EML. PDF/text extraction happens locally. Screenshot transcription explicitly sends the full image to Gemini. Browser voice dictation is feature-detected and may use the browser's speech provider.
-2. **Inspect:** select nodes in Decision graph or filter Evidence ledger. Quote spans map back to the original message. Confirmed means explicitly stated, not signed or independently verified. Missing decisions have no fabricated quote.
-3. **Interpret:** selected vague phrases expose conservative and broader illustrative readings. These are rule-generated examples, not independently measured model consensus.
-4. **Clarify:** review question importance and suggested dependency impact, edit the question text, select questions and copy a friendly/formal message. Record an actual client answer, review it and apply it explicitly.
-5. **Client handoff:** create a portable question link. The URL fragment contains only project ID/title and selected questions. The client downloads answers as JSON and returns that file to the builder. Import answers into the correct project and review each one before applying it. There is no simulated server submission.
-6. **Brief:** edit the Markdown draft, regenerate it explicitly after answer changes, tick builder delivery tasks, and export Markdown, clipboard text, browser-print PDF or a portable JSON backup.
-7. **Baseline:** record the reviewed scope and brief as a dated local snapshot. Open decisions remain open.
-8. **Scope guard:** compare a new message with the latest snapshot, inspect possible additions/removals/constraint changes, choose what to propose, and enter fee and timing impacts yourself. Copy the proposal. Only an explicitly supplied, reviewed approval record can create a new snapshot. No client identity is authenticated.
-9. **Replay:** inspect the local decision history and earlier scope snapshots. Save explicitly to retain the project in this browser. Export a backup before clearing browser data or switching devices.
-
-Localhost question links work only on the host computer. Deploy the app to an HTTPS host before sharing externally. The current application is hosted at https://scopelens-app.vercel.app; no event-form submission has been performed.
-
-## Technical structure
-
-- Next.js App Router, React, TypeScript and locally bundled DM Sans/Manrope fonts.
-- Google Gen AI SDK for optional structured Gemini extraction and image transcription.
-- Zod validation at provider, project-backup and client-answer boundaries.
-- Deterministic literal-span extraction, project-specific checklists, ambiguity lexicon, contextual financial/date checks, source quote verification and template brief composition.
-- An SVG/HTML graph built from real requirement records. Edges explicitly distinguish exact quote support, brief inclusion and heuristic planning dependencies. No graph database or trained GNN is claimed.
-- Browser localStorage for explicitly saved projects. Client forms use readable URL-fragment payloads, not an account/database service.
-- Stateless provider routes with bounded request readers, same-origin browser checks, timeouts, no-store responses, in-memory rate limits and sanitized error messages.
-- Prior source snapshots remain separate from working changes. They are not cryptographically signed or tamper-proof.
-
-See [implementation status](docs/IMPLEMENTATION_STATUS.md), [architecture](docs/ARCHITECTURE.md), [verification](docs/VERIFICATION.md), [source manifest](docs/source-manifest.json) and [reuse disclosures](THIRD_PARTY_NOTICES.md).
-
-## Checks
+## Verify it
 
 ```sh
-npm run typecheck
 npm test
+npm run eval:workspace
 npm run build
+npm run typecheck
 ```
 
-The test suite checks evidence and privacy invariants, source offsets, exclusion handling, graph edge semantics and scope-change behavior. It is not a claim of live-model accuracy. See the verification document for actual results and untested integrations.
+With the server running on port 3000:
 
-## Boundaries and disclosures
+```sh
+npm run smoke
+```
 
-The local scanner is strongest on common English project phrasing, with selected multilingual ambiguity rules. It can miss implicit features or classify text imperfectly. Exact quote presence does not establish semantic correctness. Graph dependencies and scope comparisons are planning suggestions requiring review. No automatic prices, delivery estimates, legal contracts, authenticated approvals, real-time collaboration, cloud sync or marketplace are implemented.
+For another localhost port:
 
-Text masking is partial. Names, addresses and confidential project context may remain. Images are sent unmasked after explicit action. Google/provider retention and speech-provider processing are outside this app's control. Browser storage, backups and question links are unencrypted. Do not paste credentials or unauthorized confidential material.
+```sh
+SCOPELENS_SMOKE_URL=http://127.0.0.1:3279 npm run smoke
+```
 
-This project includes adapted code and ideas from nine repositories supplied by the requester. Original authors are credited, the applicable license texts are preserved, and significant AI assistance is disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No original repository was forked or modified. Team participant names and individual contribution claims are deliberately not invented. The official hackathon build window must be checked by the team before submitting.
+The synthetic HTTP smoke creates and deletes its own test project. It checks local extraction, private saves, question-only links, pending partial responses, reviewed baselines, exact changes, immutable history and link revocation. It makes no model calls. The manual GitHub Actions workflow contains the same principal checks; it is not automatically triggered and has not been run remotely.
+
+See [verification results](docs/VERIFICATION.md), [reviewer guide](docs/REVIEWER_GUIDE.md), [API contract](docs/API.md), [architecture](docs/ARCHITECTURE.md), and [50-case evaluation](docs/workspace-evaluation.json). The fictional scenario labels are authored regression data, not independent human adjudication or measured general model accuracy. User sessions and live model measurements are explicitly pending.
+
+## Optional Gemini
+
+Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in `.env.local`; restart the server. Credentials remain server-side. Gemini extraction and image transcription use the existing routes, followed by source verification. Local mode does not call a model. Contact masking is partial; remove unauthorized confidential details yourself. Images are sent unmasked only after explicit action. Browser dictation can use the browser's speech service.
+
+Gemini, n8n and Adaption live operations were not performed during this update. Keep paid-operation gates false. The [optional experiment setup](docs/PROCESSING_SETUP.md) is retained for reference; no training or client-data-upload path is part of the main workflow.
+
+## Backend and boundaries
+
+- Next.js App Router, React, TypeScript, Zod, Google Gen AI SDK and local PDF.js extraction.
+- Transactional SQLite with normalized source, requirement, evidence, snapshot, event, client-link, response, review and proposal records. Source-to-decision graphs are derived transparently from those records.
+- Private HttpOnly/SameSite owner capability cookie; project isolation and optimistic revisions. This is browser-bound ownership, not email accounts or team authentication. Losing the cookie requires a private backup; do not claim authenticated client identity.
+- Expiring/revocable question links, bounded bodies, duplicate-submission handling, command idempotency, stale-proposal checks and backend-generated baselines.
+- No trained GNN, custom-trained model, legal signature, autonomous email agent, automatic pricing, project marketplace or measured delivery prediction is claimed. Dependencies/impact checks are rule-based planning suggestions.
+- The parser handles explicit role labels and supported English conflict patterns; it does not universally understand email/WhatsApp formats, multilingual semantics or implicit agreement. Fixed page-name decomposition is conservative; unsupported removals require clarification.
+
+## References and disclosure
+
+Existing adapted modules retain their authorship and license notices. The eighteen reference repositories and source review are documented in [competitive review](docs/COMPETITIVE_REVIEW.md) and its manifest. New workspace/backend code is written against ScopeLens's existing contracts; this is not a wholesale merger of those applications. Significant AI assistance is disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). ScopeLens is distributed under AGPL-3.0-only; `/source.zip` includes source, tests and documentation, never private environment files or runtime databases.
+
+The exact three Round 3 commitments remain [recorded here](docs/ROUND3_COMMITMENTS.md). Local implementation and deployment status are distinguished; documentation, synthetic tests and a local demo are not substituted for independent user research or a deployed multi-device verification.

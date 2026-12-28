@@ -12,7 +12,12 @@
     "build": "node scripts/source-archive.mjs && next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "SCOPELENS_WRITE_EVAL_REPORT=true vitest run src/lib/processing/evaluation.test.ts",
+    "eval:adaption": "node --env-file-if-exists=.env.local scripts/adaption-eval.mjs",
+    "eval:workspace": "SCOPELENS_WRITE_WORKSPACE_EVAL=true vitest run src/lib/domain/evaluation.test.ts",
+    "check": "npm run typecheck && npm test && npm run build",
+    "smoke": "node scripts/smoke-http.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",

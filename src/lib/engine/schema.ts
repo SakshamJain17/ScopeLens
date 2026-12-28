@@ -42,6 +42,14 @@ export const AuditItemSchema = z.object({
   source: replySourceSchema.optional(),
   date: z.string().optional(),
   replyQuote: z.string().optional(),
+  sourceMessageId: z.string().optional(),
+  sourceStart: z.number().int().optional(),
+  sourceEnd: z.number().int().optional(),
+  sourceRole: z.enum(["client", "freelancer", "context"]).optional(),
+  contextOnly: z.boolean().optional(),
+  scopeKind: z
+    .enum(["deliverable", "exclusion", "constraint", "responsibility"])
+    .optional(),
 });
 
 export const AuditQuestionSchema = z.object({

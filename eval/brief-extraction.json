@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provenance": "Fresh fictional briefs and labels authored for ScopeLens; no client data. Development regression set, not independently adjudicated or an untouched holdout.",
+  "cases": [
+    {"id":"exclusion-maintenance","group":"missed-exclusions","text":"Build a website. No maintenance.","expected":[{"quote":"Build a website.","status":"Confirmed"},{"quote":"No maintenance.","status":"Confirmed","exclusion":true}]},
+    {"id":"exclusion-training","group":"missed-exclusions","text":"Create a landing page. Training is not included.","expected":[{"quote":"Training is not included.","status":"Confirmed","exclusion":true}]},
+    {"id":"exclusion-migration","group":"missed-exclusions","text":"Build a dashboard. Without data migration.","expected":[{"quote":"Without data migration.","status":"Confirmed","exclusion":true}]},
+    {"id":"exclusion-payments","group":"missed-exclusions","text":"Build a shop. No online payments.","expected":[{"quote":"No online payments.","status":"Confirmed","exclusion":true}]},
+    {"id":"exclusion-qualified","group":"missed-exclusions","text":"No booking in V1. Add a contact form.","expected":[{"quote":"No booking in V1.","status":"Confirmed","exclusion":true},{"quote":"Add a contact form.","status":"Confirmed"}]},
+    {"id":"conditional-approved","group":"ambiguity","text":"If approved, add login.","expected":[{"quote":"If approved, add login.","status":"Unclear"}]},
+    {"id":"conditional-assets","group":"ambiguity","text":"Add a gallery subject to photo availability.","expected":[{"quote":"Add a gallery subject to photo availability.","status":"Unclear"}]},
+    {"id":"conditional-later","group":"ambiguity","text":"Add search later.","expected":[{"quote":"Add search later.","status":"Unclear"}]},
+    {"id":"conditional-consider","group":"ambiguity","text":"Consider booking for the website.","expected":[{"quote":"Consider booking for the website.","status":"Unclear"}]},
+    {"id":"maybe-login","group":"ambiguity","text":"Maybe add login. Build a website.","expected":[{"quote":"Maybe add login.","status":"Unclear"}]},
+    {"id":"vague-design","group":"ambiguity","text":"Build a modern website.","expected":[{"quote":"Build a modern website.","status":"Unclear"}]},
+    {"id":"explicit-contact","group":"controls","text":"Build a contact form.","expected":[{"quote":"Build a contact form.","status":"Confirmed"}]},
+    {"id":"explicit-pages","group":"controls","text":"Build three pages: Home, About and Contact.","expected":[{"quote":"Build three pages: Home, About and Contact.","status":"Confirmed"}]},
+    {"id":"explicit-assets","group":"controls","text":"We will provide product photos.","expected":[{"quote":"We will provide product photos.","status":"Confirmed"}]},
+    {"id":"redundant-design","group":"redundant-questions","text":"Build a modern website. Make the website modern.","expected":[{"quote":"Build a modern website.","status":"Unclear"}],"uniqueDecisionQuestions":true},
+    {"id":"redundant-login","group":"redundant-questions","text":"Maybe add login. Maybe add login.","expected":[{"quote":"Maybe add login.","status":"Unclear"}],"uniqueDecisionQuestions":true},
+    {"id":"invented-analytics","group":"invented-quotes","text":"Build a website.","providerQuotes":["Build a website.","Include an analytics dashboard."],"expected":[{"quote":"Build a website.","status":"Confirmed"}],"mustReject":1},
+    {"id":"invented-price","group":"invented-quotes","text":"Build a contact form.","providerQuotes":["Build a contact form.","The budget is $5000."],"expected":[{"quote":"Build a contact form.","status":"Confirmed"}],"mustReject":1},
+    {"id":"cherry-picked-condition","group":"invented-quotes","text":"If approved, add login.","providerQuotes":["login"],"expected":[{"quote":"If approved, add login.","status":"Unclear"}]},
+    {"id":"cherry-picked-exclusion","group":"invented-quotes","text":"No online payments.","providerQuotes":["online payments"],"expected":[{"quote":"No online payments.","status":"Confirmed","exclusion":true}]}
+  ]
+}

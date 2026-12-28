@@ -1,54 +1,34 @@
 # ScopeLens implementation status
 
-## Focused scope entry
+## Unified workspace release
 
-The homepage at `/` is a single-screen introduction with an interactive magnifying glass over a fictional client request, one Enter Dashboard action and a visible sound toggle. Pointer movement shifts the lens; reduced-motion preferences disable the motion. A quiet procedural shutter sound is unlocked by the click and played once when the workspace mounts. No external audio service or music is used. Dashboard actions are text-first, with decorative arrows removed. `/workspace` contains the product. Legacy root question links redirect to `/workspace#clarify=…`.
+The full P0/P1/P2 checklist is implemented in source and locally verifiable through `/workspace`. `/processing` redirects to it. The existing homepage, local/Gemini paths, graph, ledger, document import, dictation feature detection, portable backups/answer files and replay remain available. This document distinguishes implementation from external verification.
 
-Locally bundled DM Sans is used throughout. ZTNature was not supplied. The black-and-white workspace retains red selection accents and sharp surfaces. See [product checklist](PRODUCT_CHECKLIST.md) for shipped, unverified and future work.
+| Requested area | Current implementation | Verification / boundary |
+| --- | --- | --- |
+| Shared safer extraction | Qualifier/negation context, non-feature exclusions, background separation and reviewed negative replies | Shared local/compiler tests and fictional scenarios; heuristic English coverage |
+| Consistent state | Stable message-scoped IDs, normalized transactional backend, owner isolation, review progress, immutable snapshots, optimistic revisions and command idempotency | Store/API tests and local HTTP smoke; browser-bound ownership, not email accounts |
+| Hosted clarification | Frozen question-only links, expiry/revocation, partial submissions, undecided answers, explicit per-response apply/reject | Separate local builder/client browsers and API tests; external hosting not deployed |
+| Conversation reconciliation | Supplied roles/times, exact per-message/global spans, duplicate suppression, supported budget/date/polarity conflicts and explicit resolutions | Labeled conversation tests; labels not authenticated and general semantic understanding not claimed |
+| Precise versions | Stable scope entries, supported page decomposition, exact removal, exclusion reversals, selected changes, stale proposal rejection, version comparison | Domain/store/smoke tests; ambiguous/unsupported targets require clarification |
+| Change impact | Existing evidence links plus affected decisions and labeled acceptance/ownership planning suggestions | Deterministic rule guidance; no automatic fees, delivery prediction or inferred commitment |
+| Question quality | Supported topic grouping and five default questions, editable/expandable list | Duplicate-topic regression checks; full semantic usefulness needs user study |
+| Usability | Guided next actions, source/conversation view, simple client form, review counters, recovery, mobile layouts | Automated browser checks; independent user sessions pending |
+| Scope pack | Styled escaped HTML printable to PDF, Markdown, inclusions/exclusions/open decisions/versions/evidence | Export tests and browser download; broad physical/printer compatibility unverified |
+| Documentation | Updated README, architecture, API, setup, reviewer map, user-study protocol, source and evaluation manifests | Local checks; no invented interviews, accuracy claims or remote CI/deployment |
 
-## Submitted proposal coverage
+## Backend delivery
 
-| Promise | Implementation |
-| --- | --- |
-| Immediate audit, editable brief and checklist | `analyze.ts`, `brief.ts`, Workspace; available without client replies or a key |
-| Confirmed / Unclear / Missing | Quote verification, ambiguity rules and project-specific gap checklists |
-| Exact quote and source position | Strict quote verifier, UTF-16 spans, source highlights and inspector |
-| Evidence and Decision Graph | Interactive React/SVG view; exact evidence links and separately labeled heuristic dependencies |
-| Strict / broader interpretation | Conservative illustrative rule-based readings; no independent-model consensus claimed |
-| Prioritized editable questions | Decision importance and suggested dependency impact; friendly/formal message |
-| Question-only client link | URL-fragment payload; client downloads JSON; builder imports pending answers |
-| Partial replies and undecided answers | Partial answers accepted; uncertainty phrases remain open |
-| Reply conflicts and reopening | Earlier/pending wording shown side by side; explicit review for differences; reopen reviewed decisions |
-| Builder notes separate from evidence | Notes and edited Markdown are labeled separately |
-| Reviewed baseline v1 | Dated local snapshot; open decisions stay open |
-| Change proposal and baseline v2 | Follow-up comparison, exclusions, builder-entered fees/timing and explicit approval record |
-| Replay | Local event timeline and earlier snapshots |
-| Documents and screenshots | Local PDF/TXT/MD/EML extraction; Gemini screenshot transcription requires a key |
-| Dictation | Feature-detected browser speech recognition; physical microphone remains unverified |
-| Exports and saves | Markdown, clipboard text, browser-print PDF, validated JSON and explicit localStorage save |
-| Public deployment | Live at https://scopelens-app.vercel.app |
-| User evaluation | Planned sessions and labeled-request evaluation remain outstanding |
+`src/lib/server/workspace-store.ts` owns persistent project commands using a single SQLite transaction per state transition. Source/evidence, requirement, baseline, event, link, submission, reply review, proposal and command tables are real application state. Generic updates cannot rewrite protected state. Owner capability cookies isolate browser workspaces; public client tokens expose only intended questions/title/expiry. Full backup imports remain explicitly supplied historical records, not authenticated server history.
 
-## Nine reference projects
+`/api/projects`, `/api/projects/:id`, `/api/client/:token` and `/api/health` form the state API. Runtime files live outside `public/`, are ignored by Git and excluded from the source archive. Ephemeral Vercel/Lambda shared-state hosting is explicitly refused. A private persistent single-instance backend is required for external use.
 
-The pinned local checkouts are under `.sources/`. Reuse and licensing are recorded in `THIRD_PARTY_NOTICES.md` and `docs/source-manifest.json`.
+## Optional providers and old preview
 
-| Reference | Relevant capability carried into ScopeLens |
-| --- | --- |
-| Aman / Cybertron | Structured audit, checklist gaps, ambiguity and ranked questions |
-| ggoswami / BriefReady | Quote normalization and source-offset mapping; clarification/snapshot workflow |
-| BroWeCooked | Literal span extraction and workspace organization |
-| John Varghese | Drift scanning and design-token parsing |
-| AKATSUKI | Strict verifier and ambiguity lexicon; interpretations/dependency concepts |
-| Shreya Singh | Clipboard handling, reviewed answers and separation of builder decisions |
-| rohitbuildsdev | Deterministic local behavior, preserved source and cautious brief composition |
-| Vaishnavi Round 3 | Intake, clarification, agreement and scope-creep review |
-| CodeAstra | Document handoff and export navigation |
+Gemini extraction/image routes remain optional and server-keyed. The existing Adaption/n8n experiment code and inactive workflow are retained, but are not required by the main workflow and no paid gate was enabled. No live inference, training, dataset upload, service activation, tunnel or deployment occurred in this update.
 
-Marketplace, project execution, messaging infrastructure and cross-project memory are outside the submitted proposal's build scope. Accounts, cloud sync, authenticated signatures, a trained GNN and a custom-trained model are not implemented.
+## Evidence and limitations
 
-## Analysis service
+See `VERIFICATION.md` for actual command/browser results and `workspace-evaluation.json` for 50 fictional scenario results. These are authored regressions, not independently adjudicated general accuracy. Source manifests and THIRD_PARTY_NOTICES.md distinguish reviewed references, historically adapted code and new implementation.
 
-`POST /api/analyze` supports `mode: "local"` for a server-side verified rules pipeline and `mode: "gemini"` (default) for structured Gemini extraction with server verification. The browser local mode continues to process entirely in the browser. Gemini results are verified again after restoring masked contacts to map evidence to the original source. Provider routes enforce origin, size, schema and rate boundaries.
-
-Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in `.env.local` and restart, or configure the Vercel production environment and redeploy. Keys are server-only. The Settings page and visible Source & credits links have been removed. No key is needed for the local central workflow. Successful real Gemini extraction and image transcription cannot be verified until a valid key and quota are available.
+A broader independent user evaluation, live provider test and approved persistent deployment remain outstanding. The exact three commitments are unchanged in `ROUND3_COMMITMENTS.md`; their external deployed completion criterion is not represented as finished by local code alone.

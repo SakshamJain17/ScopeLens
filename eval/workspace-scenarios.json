@@ -1,0 +1,324 @@
+{
+  "provenance": "Fictional labeled scenarios authored for this implementation. Separate from the earlier provider fixtures; independent human adjudication is pending. Never training data.",
+  "cases": [
+    {
+      "id": "conditional-1",
+      "group": "conditional",
+      "text": "If approved, add login.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-2",
+      "group": "conditional",
+      "text": "Add search later.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-3",
+      "group": "conditional",
+      "text": "Consider booking.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-4",
+      "group": "conditional",
+      "text": "Add a gallery subject to approval.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-5",
+      "group": "conditional",
+      "text": "Perhaps add checkout.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-6",
+      "group": "conditional",
+      "text": "Maybe build a dashboard.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-7",
+      "group": "conditional",
+      "text": "Add payments if the client agrees.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-8",
+      "group": "conditional",
+      "text": "We might add notifications.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-9",
+      "group": "conditional",
+      "text": "Ideally add a blog.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "conditional-10",
+      "group": "conditional",
+      "text": "Possibly add an integration.",
+      "expected": "Unclear"
+    },
+    {
+      "id": "exclusion-1",
+      "group": "exclusion",
+      "text": "Build a website. No maintenance.",
+      "target": "No maintenance",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-2",
+      "group": "exclusion",
+      "text": "Build a website. No data migration.",
+      "target": "No data migration",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-3",
+      "group": "exclusion",
+      "text": "Build a website. No training.",
+      "target": "No training",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-4",
+      "group": "exclusion",
+      "text": "Build a website. No hosting.",
+      "target": "No hosting",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-5",
+      "group": "exclusion",
+      "text": "Build a website. No support.",
+      "target": "No support",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-6",
+      "group": "exclusion",
+      "text": "Build a website. No refund processing.",
+      "target": "No refund processing",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-7",
+      "group": "exclusion",
+      "text": "Build a website. No inventory synchronization.",
+      "target": "No inventory synchronization",
+      "expected": "exclusion"
+    },
+    {
+      "id": "exclusion-8",
+      "group": "exclusion",
+      "text": "Build a website. No online payments.",
+      "target": "No online payments",
+      "expected": "exclusion"
+    },
+    {
+      "id": "explicit-1",
+      "group": "explicit",
+      "text": "Build a contact form.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-2",
+      "group": "explicit",
+      "text": "Add a gallery.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-3",
+      "group": "explicit",
+      "text": "Build a website.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-4",
+      "group": "explicit",
+      "text": "Add login.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-5",
+      "group": "explicit",
+      "text": "Add search.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-6",
+      "group": "explicit",
+      "text": "Add online payments.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-7",
+      "group": "explicit",
+      "text": "Build a dashboard.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "explicit-8",
+      "group": "explicit",
+      "text": "Add a blog.",
+      "expected": "Confirmed"
+    },
+    {
+      "id": "background-1",
+      "group": "background",
+      "text": "Our existing website is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-2",
+      "group": "background",
+      "text": "Our existing dashboard is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-3",
+      "group": "background",
+      "text": "Our existing shop is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-4",
+      "group": "background",
+      "text": "Our existing gallery is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-5",
+      "group": "background",
+      "text": "Our existing login is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-6",
+      "group": "background",
+      "text": "Our existing blog is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-7",
+      "group": "background",
+      "text": "Our existing portfolio is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "background-8",
+      "group": "background",
+      "text": "Our existing booking app is reference only.",
+      "expected": "context"
+    },
+    {
+      "id": "speaker-1",
+      "group": "speaker",
+      "text": "Client: Build a contact form.\nFreelancer: Add login.",
+      "target": "login",
+      "expected": "not-client-scope"
+    },
+    {
+      "id": "speaker-2",
+      "group": "speaker",
+      "text": "Client: Build a contact form.\nFreelancer: Add payments.",
+      "target": "payments",
+      "expected": "not-client-scope"
+    },
+    {
+      "id": "speaker-3",
+      "group": "speaker",
+      "text": "Client: Build a contact form.\nFreelancer: Add search.",
+      "target": "search",
+      "expected": "not-client-scope"
+    },
+    {
+      "id": "speaker-4",
+      "group": "speaker",
+      "text": "Client: Build a contact form.\nFreelancer: Add booking.",
+      "target": "booking",
+      "expected": "not-client-scope"
+    },
+    {
+      "id": "speaker-5",
+      "group": "speaker",
+      "text": "Client: Build a contact form.\nFreelancer: Add gallery.",
+      "target": "gallery",
+      "expected": "not-client-scope"
+    },
+    {
+      "id": "speaker-6",
+      "group": "speaker",
+      "text": "Client: Build a contact form.\nFreelancer: Add dashboard.",
+      "target": "dashboard",
+      "expected": "not-client-scope"
+    },
+    {
+      "id": "conflict-1",
+      "group": "conflict",
+      "text": "Client: Project budget is INR 10000.\nClient: Project budget is INR 20000.",
+      "expected": "open-conflict"
+    },
+    {
+      "id": "conflict-2",
+      "group": "conflict",
+      "text": "Client: Project budget is INR 25000.\nClient: Project budget is INR 30000.",
+      "expected": "open-conflict"
+    },
+    {
+      "id": "conflict-3",
+      "group": "conflict",
+      "text": "Client: Project budget is INR 40000.\nClient: Project budget is INR 45000.",
+      "expected": "open-conflict"
+    },
+    {
+      "id": "conflict-4",
+      "group": "conflict",
+      "text": "Client: Project budget is INR 55000.\nClient: Project budget is INR 65000.",
+      "expected": "open-conflict"
+    },
+    {
+      "id": "conflict-5",
+      "group": "conflict",
+      "text": "Client: Project budget is INR 80000.\nClient: Project budget is INR 100000.",
+      "expected": "open-conflict"
+    },
+    {
+      "id": "scope-1",
+      "group": "scope",
+      "text": "Remove Contact.",
+      "target": "Contact",
+      "expected": "exact-retention"
+    },
+    {
+      "id": "scope-2",
+      "group": "scope",
+      "text": "Remove Menu.",
+      "target": "Menu",
+      "expected": "exact-retention"
+    },
+    {
+      "id": "scope-3",
+      "group": "scope",
+      "text": "Remove Home.",
+      "target": "Home",
+      "expected": "exact-retention"
+    },
+    {
+      "id": "scope-4",
+      "group": "scope",
+      "text": "Maybe remove Contact.",
+      "target": null,
+      "expected": "exact-retention"
+    },
+    {
+      "id": "scope-5",
+      "group": "scope",
+      "text": "Add a gallery.",
+      "target": null,
+      "expected": "exact-retention"
+    }
+  ]
+}

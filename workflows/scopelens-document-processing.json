@@ -1,0 +1,122 @@
+{
+  "name": "ScopeLens \u2014 bounded brief processing (INACTIVE REVIEW COPY)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup before publishing\nHeader-authenticated webhook receives ONLY jobId. Configure both credentials independently. Replace worker URL with your approved persistent backend HTTPS address. Never point it at the current ephemeral Vercel deployment. ScopeLens performs validation, state transitions and review. No client data or credentials belong in this workflow JSON. Keep inactive until cost and activation approval.",
+        "height": 340,
+        "width": 420
+      },
+      "id": "note",
+      "name": "Setup and boundaries",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scopelens-process-brief",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Brief job queued",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "scopelens-process-brief",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_INBOUND_CREDENTIAL_ID",
+          "name": "ScopeLens inbound X-ScopeLens-Webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobId = $json.body?.jobId;\nif (typeof jobId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(jobId)) throw new Error('Invalid job ID');\nreturn [{json:{jobId}}];"
+      },
+      "id": "validate",
+      "name": "Validate opaque job ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-PERSISTENT-BACKEND.example/api/jobs/worker",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jobId: $json.jobId }) }}",
+        "options": {
+          "timeout": 40000
+        }
+      },
+      "id": "worker",
+      "name": "Process and update app status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WORKER_CREDENTIAL_ID",
+          "name": "ScopeLens worker Authorization Bearer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Brief job queued": {
+      "main": [
+        [
+          {
+            "node": "Validate opaque job ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate opaque job ID": {
+      "main": [
+        [
+          {
+            "node": "Process and update app status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 150,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

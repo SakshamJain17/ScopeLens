@@ -53,7 +53,11 @@ export function includeNegation(text: string, item: AuditItem) {
 }
 
 export function isExplicitExclusion(item: AuditItem): boolean {
-  if (item.status !== "Confirmed") return false;
+  if (
+    item.status !== "Confirmed" &&
+    item.status !== "Confirmed by client reply"
+  )
+    return false;
 
   if (
     item.category !== "constraint" &&
@@ -63,7 +67,7 @@ export function isExplicitExclusion(item: AuditItem): boolean {
     return false;
   }
 
-  const evidence = item.quote?.trim();
+  const evidence = (item.answer || item.quote)?.trim();
 
   if (!evidence) return false;
 
@@ -111,7 +115,7 @@ export function needsExclusionReview(item: AuditItem): boolean {
 export function deriveExclusions(items: AuditItem[]): string {
   const exclusions = items
     .filter(isExplicitExclusion)
-    .map((item) => item.quote!.trim());
+    .map((item) => (item.answer || item.quote)!.trim());
 
   return [...new Set(exclusions)].join("\n");
 }

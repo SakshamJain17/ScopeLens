@@ -1,3 +1,8 @@
+import {
+  MessageSchema,
+  ConflictSchema,
+  ScopeEntrySchema,
+} from "./domain/contracts";
 import { z } from "zod";
 import { AuditItemSchema, AuditQuestionSchema } from "./engine/schema";
 import type { Draft } from "./types";
@@ -5,6 +10,10 @@ const key = "bytecoders.scopelens.projects.v1";
 const Strings = z.record(z.string(), z.string());
 export const DraftSchema = z.object({
   version: z.literal(1),
+  serverRevision: z.number().int().nonnegative().optional(),
+  messages: z.array(MessageSchema).max(50).optional(),
+  conflicts: z.array(ConflictSchema).max(100).optional(),
+  reviewedIds: z.array(z.string()).max(500).optional(),
   id: z.string(),
   title: z.string().max(160),
   original: z.string().max(5000),
@@ -17,7 +26,7 @@ export const DraftSchema = z.object({
       "social_media",
       "general",
     ]),
-    mode: z.enum(["local", "gemini"]),
+    mode: z.enum(["local", "gemini", "adaption"]),
     warning: z.string().nullable(),
     items: z.array(AuditItemSchema),
     questions: z.array(AuditQuestionSchema),
@@ -41,6 +50,16 @@ export const DraftSchema = z.object({
         approved: Strings,
         brief: z.string(),
         reason: z.string(),
+        entries: z.array(ScopeEntrySchema).max(500).optional(),
+        sourceRevision: z.number().int().optional(),
+        approvalRecord: z
+          .object({
+            text: z.string(),
+            fee: z.string(),
+            timing: z.string(),
+            proposalId: z.string(),
+          })
+          .optional(),
       }),
     )
     .max(50)

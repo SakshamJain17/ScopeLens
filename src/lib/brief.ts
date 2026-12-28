@@ -27,6 +27,7 @@ export function deliverables(
     (i) =>
       i.status.startsWith("Confirmed") &&
       ["deliverable", "feature"].includes(i.category) &&
+      !i.contextOnly &&
       !isExplicitExclusion(i) &&
       !evidenceField(i),
   );

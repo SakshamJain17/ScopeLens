@@ -1,0 +1,364 @@
+{
+  "generatedAt": "2026-12-28T07:58:52.375Z",
+  "provenance": "Fictional labeled scenarios authored for this implementation. Separate from the earlier provider fixtures; independent human adjudication is pending. Never training data.",
+  "mode": "deterministic-local",
+  "cases": 50,
+  "passed": 50,
+  "p50Ms": 0.4335000000000093,
+  "p95Ms": 2.133999999999986,
+  "externalCostUsd": 0,
+  "liveModelMeasured": false,
+  "humanAdjudicated": false,
+  "rows": [
+    {
+      "id": "conditional-1",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 10.139875000000018
+    },
+    {
+      "id": "conditional-2",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.756416999999999
+    },
+    {
+      "id": "conditional-3",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.7540830000000085
+    },
+    {
+      "id": "conditional-4",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.46033400000001734
+    },
+    {
+      "id": "conditional-5",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.8933750000000202
+    },
+    {
+      "id": "conditional-6",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.3878750000000082
+    },
+    {
+      "id": "conditional-7",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.4046249999999816
+    },
+    {
+      "id": "conditional-8",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.37604100000001495
+    },
+    {
+      "id": "conditional-9",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.36720900000000256
+    },
+    {
+      "id": "conditional-10",
+      "group": "conditional",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.8436659999999847
+    },
+    {
+      "id": "exclusion-1",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 2.133999999999986
+    },
+    {
+      "id": "exclusion-2",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.47137499999999477
+    },
+    {
+      "id": "exclusion-3",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.47433300000000145
+    },
+    {
+      "id": "exclusion-4",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.40625
+    },
+    {
+      "id": "exclusion-5",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.4335000000000093
+    },
+    {
+      "id": "exclusion-6",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.46587500000001114
+    },
+    {
+      "id": "exclusion-7",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.45837499999998954
+    },
+    {
+      "id": "exclusion-8",
+      "group": "exclusion",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.43308300000001054
+    },
+    {
+      "id": "explicit-1",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.2741670000000056
+    },
+    {
+      "id": "explicit-2",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.2593750000000057
+    },
+    {
+      "id": "explicit-3",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.23487499999998818
+    },
+    {
+      "id": "explicit-4",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.2665420000000154
+    },
+    {
+      "id": "explicit-5",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.25929199999998787
+    },
+    {
+      "id": "explicit-6",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.28600000000000136
+    },
+    {
+      "id": "explicit-7",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.3042920000000038
+    },
+    {
+      "id": "explicit-8",
+      "group": "explicit",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.2712919999999883
+    },
+    {
+      "id": "background-1",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.7836669999999799
+    },
+    {
+      "id": "background-2",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.37333300000000236
+    },
+    {
+      "id": "background-3",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.3502080000000092
+    },
+    {
+      "id": "background-4",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.3325839999999971
+    },
+    {
+      "id": "background-5",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.33737500000000864
+    },
+    {
+      "id": "background-6",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.31725000000000136
+    },
+    {
+      "id": "background-7",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.3114999999999952
+    },
+    {
+      "id": "background-8",
+      "group": "background",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.6707499999999982
+    },
+    {
+      "id": "speaker-1",
+      "group": "speaker",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.6120420000000024
+    },
+    {
+      "id": "speaker-2",
+      "group": "speaker",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.4289579999999944
+    },
+    {
+      "id": "speaker-3",
+      "group": "speaker",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.3817500000000109
+    },
+    {
+      "id": "speaker-4",
+      "group": "speaker",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.42320799999998826
+    },
+    {
+      "id": "speaker-5",
+      "group": "speaker",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.4329170000000033
+    },
+    {
+      "id": "speaker-6",
+      "group": "speaker",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.4136660000000063
+    },
+    {
+      "id": "conflict-1",
+      "group": "conflict",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.7859589999999912
+    },
+    {
+      "id": "conflict-2",
+      "group": "conflict",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.48799999999999955
+    },
+    {
+      "id": "conflict-3",
+      "group": "conflict",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.5803340000000219
+    },
+    {
+      "id": "conflict-4",
+      "group": "conflict",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.48750000000001137
+    },
+    {
+      "id": "conflict-5",
+      "group": "conflict",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.5405000000000086
+    },
+    {
+      "id": "scope-1",
+      "group": "scope",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 3.835499999999996
+    },
+    {
+      "id": "scope-2",
+      "group": "scope",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.9229579999999942
+    },
+    {
+      "id": "scope-3",
+      "group": "scope",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.7922499999999957
+    },
+    {
+      "id": "scope-4",
+      "group": "scope",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 0.6805839999999819
+    },
+    {
+      "id": "scope-5",
+      "group": "scope",
+      "passed": true,
+      "sourceFidelity": true,
+      "latencyMs": 1.0445829999999887
+    }
+  ]
+}

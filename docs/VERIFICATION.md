@@ -2,6 +2,25 @@
 
 No source repository's test counts, user research or benchmark results are inherited as ScopeLens evidence.
 
+## Unified workspace upgrade — 28 December 2026
+
+These results supersede the historical feature status below. All briefs, messages and approval records used here were fictional fixtures.
+
+- `npm run typecheck`: passed. `npm test`: **127 passed, 1 intentionally skipped**, across 13 files (12 passed, one paid live-evaluation file skipped). Domain, backend, API, existing engine/audio and optional-job tests are included. Node emits its expected experimental SQLite warning.
+- `npm run build`: passed. New project/client/health routes and the unified workspace compiled successfully. `/processing` redirects to `/workspace`.
+- `npm run eval:workspace`: 50/50 authored fictional scenarios passed, plus the report contract test. Local CPU p50 ~0.43 ms / p95 ~2.13 ms in the recorded run; external cost $0. These timings exclude browser/network/document ingestion and are not live-model latency. Independent human adjudication and general accuracy remain unmeasured. Raw measurements: `workspace-evaluation.json`.
+- `SCOPELENS_SMOKE_URL=http://127.0.0.1:3279 npm run smoke`: passed against the production server. Local extraction → private save → question-only link → partial undecided response held pending → reviewed baseline → exact partial removal/exclusion reversal → immutable history → revocation. The synthetic smoke project was deleted afterward.
+- Playwright Chromium, separate builder/client sessions: the client saw only title/questions/expiry, submitted “Not sure” and a concrete deadline, and the builder explicitly reviewed the deadline. The later reply-review API/UI separately applied the concrete response and rejected the undecided one. No response became a fact just by submission. Reload restored the backend project and v1.
+- Actual scope UI: preview “Remove Contact and add online payments,” discard once, preview again, select both changes, supply fictional approval/fee/timing and record v2. Comparison shows Home/Menu/maintenance exclusion/deadline unchanged, Contact removed, payment exclusion reversed, with v1 retained. Latest version is selected automatically for comparison.
+- Actual conversation UI: add client budgets ₹40,000 and ₹60,000, inspect both quoted messages and explicit open conflict, then choose Use later. No automatic last-message-wins decision occurred. Source changes warn about resetting working review and revoke prior question links, while retaining baseline history.
+- Actual styled HTML scope-pack download inspected for included scope, exclusions, unresolved decisions, acceptance checks and evidence. Escaping/XSS is covered by domain tests. Browser-print behavior on physical printers remains unverified.
+- Responsive browser check at 390×844: document width and viewport width both 390 px. Screenshots visually inspected. Browser error/warning console: zero recorded entries for the checked builder session. Artifacts are local under `output/playwright/unified-v2.png`, `unified-mobile.png`, and `unified-scope-pack.html`, intentionally excluded from Git/source ZIP.
+- Store/API regressions cover cross-owner access, protected mutations, stale saves/proposals, duplicate commands/submissions, source grounding, uncertain replies, expiry/revocation, durable reload, deletion and repeated historical imports with distinct snapshot IDs. This is functional verification, not an independent security audit.
+
+No provider inference, dataset upload, training, paid-service activation, remote CI, external client communication, tunnel or deployment occurred. The Dockerfile and manual-only CI workflow are prepared but not executed remotely. Existing public deployment remains an older build. Separate Chromium sessions do not establish Firefox/WebKit or physical-device compatibility; those checks and 5–8 independent fresh-user sessions remain pending under `USER_TESTING.md`.
+
+## Historical verification records
+
 ## Focus entry update — 28 December 2026
 
 - `npm test`: **32 tests passed across 4 files**. New Web Audio contract tests verify one-shot playback after arming, mute behavior and missing browser audio support. These use a mocked AudioContext and do not establish audible device playback.
@@ -81,3 +100,16 @@ Screenshots and synthetic test artifacts are under `output/playwright/` in the w
 - No external deployment, cloud collaboration, authenticated approval or event-form submission has been performed.
 - Browser-print PDF output and real-world documents require visual review by the user for their actual content.
 - No broad accessibility certification, security certification, customer validation or quantitative real-world impact is claimed.
+
+## Adaption / n8n processing preview (28 December 2026)
+
+- `npm run typecheck`: passed.
+- `npm test`: 48 passed; one paid live-evaluation test intentionally skipped. New tests cover persisted owner isolation, request idempotency, worker authentication, bounded retries, leases/stale results, review versions, unchanged uncertainty, baseline generation, daily live quota surviving deletion, streamed body bounds, private provider settings, and n8n job-ID-only transport.
+- `npm run eval`: passed; 20 fictional cases, 22 labeled targets. Current compiler: 13/22 targets; new validator: 22/22. Exclusion targets: 2/6 → 6/6. Ambiguity targets: 4/9 → 9/9. False-confirmed ambiguity targets: 5 → 0. Unsupported source quotes and duplicate decision questions: zero in both. These are authored development regressions, not independently validated general accuracy.
+- Local evaluation CPU timings: current p50 ~0.11 ms / p95 ~0.23 ms; new p50 ~0.18 ms / p95 ~0.34 ms in the recorded run. Both external costs $0. These do not measure provider, network, n8n, document parsing or total job latency. Raw per-case measurements are in `docs/extraction-evaluation.json`.
+- `npm run eval:adaption`: estimate-only confirmed; returned unknown live price with rates unset, performed no inference. Adaption model catalog read succeeded but returned null prices.
+- `npm run build`: passed with the new pages and API routes. Node emits its experimental SQLite warning; no dependency or framework upgrade was performed.
+- Playwright against a localhost production build: paste → mock processing → source highlight → baseline blocked before review → review every finding and acknowledgement → save baseline. Conditional login remained Unclear. Reload restored the saved backend job and baseline; TXT file upload populated the source locally. Browser error/warning console was empty. Mobile viewport checked at 390×844; no physical-device claim is made.
+- Inactive workflow JSON was checked structurally and its Code-node job-ID filtering executed locally. Native n8n Cloud import, workflow publication, live provider schema/usage compatibility, actual token prices, confidential-data contractual terms and paid end-to-end execution remain unverified.
+
+No dataset upload, training, live inference, paid-service activation, tunnel, remote deployment or client communication was performed. The existing Vercel deployment was not changed. A persistent authenticated backend and explicit operation/cost approval remain prerequisites for live use; see `docs/PROCESSING_SETUP.md`.

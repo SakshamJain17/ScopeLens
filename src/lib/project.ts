@@ -1,3 +1,4 @@
+import { migrateDraft } from "./domain/conversation";
 import { compileAnalysis } from "./analyze";
 import { composeBrief } from "./brief";
 import type { Draft, ProjectEvent } from "./types";
@@ -20,7 +21,7 @@ export function makeProject(
   id: string = crypto.randomUUID(),
 ): Draft {
   const analysis = compileAnalysis(text);
-  return {
+  return migrateDraft({
     version: 1,
     id,
     title,
@@ -44,7 +45,7 @@ export function makeProject(
         createdAt: new Date().toISOString(),
       },
     ],
-  };
+  });
 }
 export function withEvent(
   draft: Draft,

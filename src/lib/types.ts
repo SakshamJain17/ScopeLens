@@ -1,10 +1,11 @@
+import type { SourceMessage, Conflict, ScopeEntry } from "./domain/contracts";
 import type { AuditItem, AuditQuestion } from "./engine/schema";
 import type { ProjectType } from "./engine/detectType";
 export type { AuditItem, AuditQuestion };
 export type Analysis = {
   original: string;
   projectType: ProjectType;
-  mode: "gemini" | "local";
+  mode: "gemini" | "local" | "adaption";
   warning: string | null;
   items: AuditItem[];
   questions: AuditQuestion[];
@@ -12,7 +13,13 @@ export type Analysis = {
   duration: number;
 };
 export type Stage =
-  "graph" | "review" | "questions" | "brief" | "scope" | "replay";
+  | "conversation"
+  | "graph"
+  | "review"
+  | "questions"
+  | "brief"
+  | "scope"
+  | "replay";
 export type Snapshot = {
   id: string;
   label: string;
@@ -21,6 +28,14 @@ export type Snapshot = {
   approved: Record<string, string>;
   brief: string;
   reason: string;
+  entries?: ScopeEntry[];
+  sourceRevision?: number;
+  approvalRecord?: {
+    text: string;
+    fee: string;
+    timing: string;
+    proposalId: string;
+  };
 };
 export type ProjectEvent = {
   id: string;
@@ -31,6 +46,10 @@ export type ProjectEvent = {
 };
 export type Draft = {
   version: 1;
+  serverRevision?: number;
+  messages?: SourceMessage[];
+  conflicts?: Conflict[];
+  reviewedIds?: string[];
   id: string;
   title: string;
   original: string;

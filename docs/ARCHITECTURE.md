@@ -1,49 +1,62 @@
 # ScopeLens architecture
 
-## Data flow
+## Single product, shared domain
 
-```text
-Original request (browser)
-  ├─ Local mode → literal spans + rules + checklist gaps
-  └─ Gemini mode → partial contact masking → bounded server route
-                   → structured Gemini candidates → Zod validation
-                   → restore private tokens in browser
-       ↓
-Local quote verifier + Unicode source spans + ambiguity checks
-       ↓
-Confirmed / Unclear / Missing item records
-       ├─ Evidence ledger + original-source highlights
-       ├─ Graph nodes + typed edges
-       ├─ Priority/impact-ranked client questions
-       └─ Deterministic editable brief
-       ↓
-Human-reviewed client answers → explicit regeneration
-       ↓
-Reviewed local baseline → follow-up comparison → change proposal
-       ↓
-Explicit recorded approval → next local baseline + replay history
+`/workspace` contains intake, conversation reconciliation, graph/ledger review, hosted clarification, brief editing, baselines, exact scope change review and replay. `/processing` redirects there. Local extraction and backend source validation share `src/lib/analyze.ts`; optional provider candidates pass through the same literal-source/qualifier checks. `src/lib/domain/conversation.ts` supplies stable message-scoped requirement identities and exact global/message-local UTF-16 spans.
+
+```mermaid
+flowchart LR
+  S[Messages / local document extraction] --> E[Shared evidence extraction and validation]
+  E --> C[Conflict and ambiguity review]
+  E --> G[Derived evidence and decision graph]
+  C --> Q[Selected clarification questions]
+  Q --> L[Expiring question-only link]
+  L --> R[Persisted pending client responses]
+  R --> H[Explicit builder apply or reject]
+  H --> B[Reviewed baseline]
+  B --> P[Item-level change preview]
+  P --> A[Version-bound reviewed approval]
+  A --> V[Next immutable baseline]
+  V --> X[Scope pack / evidence / version export]
 ```
 
-## Graph semantics
+## Domain boundaries
 
-`source → requirement` support edges require a real quote with original character offsets. `requirement → decision` dependency edges use transparent rules and are explicitly planning guidance. `confirmed item → brief` edges show eligibility for template composition, not evidence of a signed contract. The graph is computed from the same records as the ledger; it is not an independent source of truth.
+- A source quotation must map to preserved message text. Normalization/verification returns original characters; a partial model quote is expanded when qualifiers or negation affect its interpretation.
+- Background context and supplied freelancer roles do not create client deliverables. Sender labels are supplied metadata, not authenticated identities.
+- Supported budget, deadline and feature-polarity conflicts remain open until keep-earlier/use-later/ask-again review. This is deterministic pattern handling, not universal semantic reconciliation.
+- Open questions are grouped by supported decision topics and limited to five by default; expanded questions remain available. Suggested dependency/impact relationships are planning rules, not client evidence.
+- Scope entries separate deliverables, exclusions, constraints and responsibilities. Supported named page lists become stable subitems with their original clause as evidence. The label “Home page” is a derived scope entry, not a fabricated verbatim quotation.
+- A follow-up preview cannot infer removal from omission. Definite selected changes are applied against a specific project revision and baseline. An earlier version remains immutable. Fees/timing are supplied by the builder, and the approval record is not an authenticated signature.
 
-The graph renderer uses HTML buttons for nodes and SVG Bézier paths for edges. It supports keyboard selection, zoom, fit, a focused/key-items view and a full-items view with intentional internal scrolling. The ledger provides a parallel list presentation.
+## Transactional backend
 
-## State and persistence
+`src/lib/server/workspace-store.ts` owns commands and persistence using Node's built-in SQLite API. Each mutation uses `BEGIN IMMEDIATE`/commit/rollback. There are no provider/network awaits inside a transaction.
 
-`Draft` contains analysis, input, pending and approved answer maps, builder notes, edited questions, editable Markdown, checklist ticks, snapshots and events. Save explicitly serializes projects to versioned localStorage. JSON imports are size- and schema-validated. A duplicate imported project receives a new local ID. Baselines copy reviewed records so later working changes do not mutate earlier snapshots. Browser data remains user-editable and unencrypted.
+| Table | Responsibility |
+| --- | --- |
+| `projects` | Owner capability hash, optimistic revision and application document |
+| `messages` | Ordered original message bodies and supplied attribution |
+| `requirements` | Current classified requirement records |
+| `evidence` | Source references and exact quote spans |
+| `snapshots` | Immutable version records created by reviewed commands |
+| `events` | Backend action history, separate from public client views |
+| `client_links` | Hashed bearer token, frozen intended questions, expiry and revocation |
+| `submissions` | Partial replies and duplicate-submission keys |
+| `reply_reviews` | Explicit per-response apply/reject records |
+| `proposals` | Version-bound previews and applied/closed state |
+| `commands` | Idempotent command replay, rejecting mismatched payload reuse |
 
-Client question links encode only selected questions and project ID/title in a URL fragment. Clients download an answer JSON file. Importing populates pending answers, not approved facts. No shared database, user account, authentication or automatic email is implied.
+The project document keeps UI-compatible state while normalized tables support evidence, link, review and history boundaries. Generic saves cannot edit existing approvals, messages, conflicts or snapshots. Source commands revoke old links and reset current reviews while preserving historical baselines. Initial backup imports are explicitly supplied history, with quote checks and re-keyed snapshot IDs; they are not certified server-originated history.
 
-## Server boundaries
+Workspace ownership uses a random private HttpOnly/SameSite cookie, stored hashed as the owner identifier. This enables browser-bound project isolation without adding signup to the demo. There are no email accounts, multi-user teams or automatic recovery. Client capability links expose only intended questions/title/expiry and allow answer submission; they do not grant access to builder routes. The link recovery key stays in the private data directory, and raw link tokens are omitted from stored command responses.
 
-`GET /api/analyze` returns provider configuration presence and model name, never the key. `POST /api/analyze` accepts masked text, uses the server environment for provider credentials, caps the request to 32 KiB and the text to 5,000 characters, applies instance-local rate limiting, and uses a 30-second provider timeout. Provider errors are sanitized. `/api/transcribe` verifies supported image signatures and applies image/body limits; images are explicitly sent unmasked.
+## State and recovery
 
-Both provider routes are stateless at application level and use no-store responses. Cloud-provider processing policies remain external. Same-origin checks protect normal browser use; this is not a substitute for authenticated service quotas. In-memory rate limiting is per process and not distributed.
+Saving is explicit. Successful backend actions update the browser mirror and current revision. Local analysis continues without a backend; a failed backend save may create a labeled browser backup, without claiming server persistence. Baseline creation and hosted collaboration require the backend. Cookie loss requires exported backup recovery. Runtime databases, keys and outputs are excluded from Git and source archives.
 
-## Reliability model
+SQLite is appropriate here for a single persistent backend instance, not ephemeral serverless disks or a horizontally scaled service. Recognized Vercel/AWS Lambda state endpoints fail clearly. A reviewable container configuration is included but not deployed. A shared transactional database/account system is the next infrastructure step only when the chosen hosting/use case requires it.
 
-Unsupported quotes are rejected. Quotes with vague/tentative wording remain unclear. Confirmed source text is displayed and exported literally to reduce unsupported paraphrasing. Missing data never receives invented values. Exact quotes may still be misinterpreted, and rules may miss contextual negation or dependencies; human review remains required.
+## Verification and remaining external boundaries
 
-The local scanner works without Gemini. Live errors remain visible and let the user explicitly select local mode. No fake latency, fabricated confidence percentages, invented fees or synthetic approval success is used.
+Core extraction, source offsets, conflict handling, version retention, client privacy, stale actions, duplicate submissions and exports are tested locally. Optional Gemini/network operations, external hosting, physical-device testing and independent human evaluation are reported separately. No trained graph model, automatic estimates, legal signature, autonomous communication or training pipeline is implied by the word intelligence.

@@ -1,4 +1,14 @@
 "use client";
+import ConversationPanel from "./ConversationPanel";
+import HostedClarification from "./HostedClarification";
+import ScopeVersionPanel from "./ScopeVersionPanel";
+import { migrateDraft } from "@/lib/domain/conversation";
+import { scopePack, scopePackHtml } from "@/lib/domain/scope-pack";
+import {
+  workspaceRequest,
+  persistProject,
+  projectCommand,
+} from "@/lib/workspace-client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -65,6 +75,7 @@ import type { RawCandidateItem } from "@/lib/engine/verify";
 import type { AuditItem, Draft, Stage } from "@/lib/types";
 
 const tabs: { id: Stage; label: string; icon: typeof GitBranch }[] = [
+  { id: "conversation", label: "Conversation", icon: MessageSquare },
   { id: "graph", label: "Decision graph", icon: GitBranch },
   { id: "review", label: "Evidence ledger", icon: Fingerprint },
   { id: "questions", label: "Client questions", icon: MessageSquare },
@@ -125,6 +136,7 @@ export default function Workspace() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [saved, setSaved] = useState<Draft[]>([]);
   const [dirty, setDirty] = useState(false);
+  const [backend, setBackend] = useState("Connecting private workspace…");
   const [selected, setSelected] = useState(
     () =>
       compileAnalysis(samples[0].text).items.find(
@@ -162,6 +174,23 @@ export default function Workspace() {
   useEffect(() => {
     playEntrySound();
     setSaved(readProjects());
+    workspaceRequest()
+      .then((result) => {
+        setSaved((previous) => [
+          ...result.projects,
+          ...previous.filter(
+            (p) => !result.projects.some((r: Draft) => r.id === p.id),
+          ),
+        ]);
+        setBackend("Private backend connected · Save is explicit");
+        const last = sessionStorage.getItem("scopelens.lastProject");
+        const restored = result.projects.find((p: Draft) => p.id === last);
+        if (restored) {
+          setDraft(restored);
+          setSelected("source");
+        }
+      })
+      .catch(() => setBackend("Browser-only fallback · backend unavailable"));
     const hash = window.location.hash;
     if (hash.startsWith("#view=")) {
       const view = hash.slice(6);
@@ -208,7 +237,7 @@ export default function Workspace() {
     (q) => !draft.approved[q.linkedItemId || ""],
   );
   const selectedQuestions = openQuestions
-    .slice(0, allQuestions ? 30 : 7)
+    .slice(0, allQuestions ? 30 : 5)
     .filter((q) => !excluded.includes(q.id));
   const generatedBrief = composeBrief(
     draft.title,
@@ -232,18 +261,71 @@ export default function Workspace() {
       notify((e as Error).message);
     }
   };
-  const save = () => {
+  const acceptServer = (value: Draft) => {
+    setDraft(value);
+    setDirty(false);
+    setBackend("Saved to private backend");
+    sessionStorage.setItem("scopelens.lastProject", value.id);
+    setSaved((previous) => {
+      const list = [value, ...previous.filter((p) => p.id !== value.id)];
+      try {
+        writeProjects(list);
+      } catch {}
+      return list;
+    });
+  };
+  const save = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
-      const value = { ...draft, updatedAt: new Date().toISOString() };
-      const list = [value, ...saved.filter((p) => p.id !== value.id)];
-      writeProjects(list);
-      setSaved(list);
-      setDirty(false);
-      notify("Project saved in this browser.");
-    } catch {
+      await workspaceRequest();
+      const value = await persistProject(draft);
+      acceptServer(value);
+      notify("Project and review state saved to the private backend.");
+    } catch (e) {
+      try {
+        const list = [draft, ...saved.filter((p) => p.id !== draft.id)];
+        writeProjects(list);
+        setSaved(list);
+      } catch {}
       notify(
-        "Browser storage is unavailable or full. Download a JSON backup instead.",
+        `${(e as Error).message} A browser backup was attempted; backend save was not confirmed.`,
       );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const act = async (payload: Record<string, unknown>) => {
+    if (busy) return null;
+    setBusy(true);
+    try {
+      await workspaceRequest();
+      const current =
+        payload.action === "applyProposal"
+          ? draft
+          : await persistProject(draft);
+      const result = await projectCommand(current, payload);
+      acceptServer(result.project);
+      notify("Reviewed action saved.");
+      return result;
+    } catch (e) {
+      notify((e as Error).message);
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const reloadServer = async () => {
+    if (
+      dirty &&
+      !window.confirm("Replace working edits with the saved server copy?")
+    )
+      return;
+    try {
+      acceptServer((await workspaceRequest(`/${draft.id}`)).project);
+      notify("Latest saved project loaded.");
+    } catch (e) {
+      notify((e as Error).message);
     }
   };
   const openProject = (project: Draft) => {
@@ -254,7 +336,8 @@ export default function Workspace() {
       )
     )
       return;
-    setDraft(project);
+    setDraft(project.messages ? project : migrateDraft(project));
+    sessionStorage.setItem("scopelens.lastProject", project.id);
     setPage("workspace");
     setStage("graph");
     setSelected(
@@ -322,8 +405,8 @@ export default function Workspace() {
         analysis = compileAnalysis(original, candidates);
       } else analysis = compileAnalysis(original);
       const project = makeProject(title, original);
-      project.analysis = analysis;
-      project.brief = composeBrief(title, analysis, {}, {});
+      project.analysis = mode === "gemini" ? analysis : project.analysis;
+      project.brief = composeBrief(title, project.analysis, {}, {});
       project.events[0].detail = `${analysis.mode === "gemini" ? "Gemini candidates checked by local quote and ambiguity verifiers" : "Deterministic local analysis"}. ${analysis.rejected} unsupported candidate(s) rejected.`;
       setDraft(project);
       setSelected(
@@ -350,36 +433,12 @@ export default function Workspace() {
     }
   };
   const approveAnswer = (itemId: string) => {
-    const answer = draft.answers[itemId]?.trim();
-    if (!answer || reviewAnswer(answer).unresolved) {
-      notify(
-        "This answer remains unresolved. Record a concrete client decision before applying it.",
-      );
-      return;
-    }
-    const approved = { ...draft.approved, [itemId]: answer };
-    const question = draft.analysis.questions.find(
-      (q) => q.linkedItemId === itemId,
-    );
-    if (question?.relatedQuote) {
-      for (const item of draft.analysis.items)
-        if (
-          item.status === "Unclear" &&
-          item.quote?.toLowerCase() === question.relatedQuote.toLowerCase()
-        )
-          approved[item.id] = answer;
-    }
-    setDraft((d) =>
-      withEvent(
-        d,
-        { approved },
-        "answer",
-        "Client answer reviewed",
-        `${d.analysis.items.find((i) => i.id === itemId)?.label || itemId}: ${answer}`,
-      ),
-    );
-    setDirty(true);
-    notify("Reviewed answer applied. Regenerate the brief when ready.");
+    void act({
+      action: "answer",
+      itemId,
+      answer: draft.answers[itemId] || "",
+      reviewed: true,
+    });
   };
   const backup = () =>
     downloadFile(
@@ -436,145 +495,17 @@ export default function Workspace() {
     typeof window !== "undefined" && selectedQuestions.length
       ? `${window.location.origin}${window.location.pathname}#clarify=${encodeQuestions({ v: 1, projectId: draft.id, title: draft.title, questions: selectedQuestions.map((q) => ({ id: q.id, itemId: q.linkedItemId || q.id, text: questionText(q) })) })}`
       : "";
-  const createBaseline = () => {
-    const snapshot = {
-      id: crypto.randomUUID(),
-      label: `Baseline v${draft.snapshots.length + 1}`,
-      createdAt: new Date().toISOString(),
-      items: currentItems(draft.analysis, draft.approved).map((i) => ({
-        ...i,
-      })),
-      approved: { ...draft.approved },
-      brief: draft.brief,
-      reason:
-        baselineReason.trim() ||
-        "Reviewed scope snapshot; unresolved decisions remain open.",
-    };
-    setDraft((d) =>
-      withEvent(
-        d,
-        { snapshots: [...d.snapshots, snapshot] },
-        "baseline",
-        `${snapshot.label} recorded`,
-        snapshot.reason,
-      ),
-    );
-    setDirty(true);
-    setDialog(null);
-    setBaselineCheck(false);
-    setBaselineReason("");
-    notify(
-      "Baseline recorded in this working draft. Save the project to retain it.",
-    );
-  };
-  const proposalChanges = changes.filter(
-    (c) => dispositions[c.id] === "Propose",
-  );
-  const proposal = `Scope change proposal — ${draft.title}\nCompared with ${baseline?.label || "no baseline"}\n\n${proposalChanges.map((c, n) => `${n + 1}. ${c.kind}: ${c.quote}`).join("\n")}\n\nAdditional fee / revised total: ${fee || "To be confirmed"}\nTimeline impact: ${timing || "To be confirmed"}\n\nPlease confirm which changes you approve. This proposal does not update the baseline until approval is recorded and reviewed.`;
-  const applyChanges = () => {
-    if (
-      !baseline ||
-      !approvalCheck ||
-      approval.trim().length < 8 ||
-      !proposalChanges.length
-    )
-      return;
-    if (
-      /\b(?:not approved|do not approve|don.t approve|reject|not agreed|maybe|undecided)\b/i.test(
-        approval,
-      )
-    ) {
-      notify(
-        "This approval text appears unresolved or negative. Clarify it before recording changes.",
-      );
-      return;
-    }
-    const additions: AuditItem[] = proposalChanges.map((c, n) => ({
-      id: `change-${Date.now()}-${n}`,
-      category:
-        c.kind === "Constraint change" || c.kind === "Potential removal"
-          ? "constraint"
-          : "feature",
-      status: "Confirmed by client reply",
-      label:
-        c.kind === "Potential removal" ? `Scope removal: ${c.quote}` : c.quote,
-      quote: null,
-      start: null,
-      end: null,
-      note: `Recorded approval: ${approval}. Fee: ${fee || "To be confirmed"}. Timeline: ${timing || "To be confirmed"}.`,
-      confidence: "medium",
-      why: "A builder reviewed a supplied approval statement; the client identity is not authenticated.",
-      answer:
-        c.kind === "Potential removal"
-          ? `Removed from scope: ${c.quote}`
-          : c.quote,
-      replyQuote: approval,
-    }));
-    const removedIds = new Set(
-      proposalChanges
-        .filter((c) => c.kind === "Potential removal")
-        .flatMap((c) => c.related),
-    );
-    const reversedExclusions = new Set(
-      proposalChanges
-        .filter((c) => c.kind === "Potential addition")
-        .flatMap((c) => c.related)
-        .filter((id) =>
-          /\b(no|without|not included|excluded)\b/i.test(
-            draft.analysis.items.find((i) => i.id === id)?.quote || "",
-          ),
-        ),
-    );
-    const approved = { ...draft.approved };
-    for (const id of removedIds) delete approved[id];
-    const changedItems = [
-      ...draft.analysis.items.map((i) =>
-        reversedExclusions.has(i.id)
-          ? { ...i, note: "Superseded by reviewed change: " + approval }
-          : removedIds.has(i.id)
-            ? {
-                ...i,
-                status: "Unclear" as const,
-                note: "Reviewed removal may affect part of this source item. Confirm the exact remaining scope; no unrelated deliverables were automatically deleted.",
-              }
-            : i,
-      ),
-      ...additions,
-    ];
-    const analysis = { ...draft.analysis, items: changedItems };
-    const brief = composeBrief(draft.title, analysis, approved, {
-      ...draft.notes,
-      changeTerms: `Reviewed change proposal. Fee: ${fee || "To be confirmed"}; timeline: ${timing || "To be confirmed"}. Approval record: ${approval}`,
+  const createBaseline = async () => {
+    const result = await act({
+      action: "baseline",
+      reason: baselineReason,
+      reviewed: baselineCheck,
     });
-    const snapshot = {
-      id: crypto.randomUUID(),
-      label: `Baseline v${draft.snapshots.length + 1}`,
-      createdAt: new Date().toISOString(),
-      items: currentItems(analysis, approved),
-      approved,
-      brief,
-      reason: `Recorded approval (not authenticated): ${approval}`,
-    };
-    setDraft((d) =>
-      withEvent(
-        d,
-        { analysis, approved, brief, snapshots: [...d.snapshots, snapshot] },
-        "change",
-        "Reviewed changes recorded",
-        proposal + "\n\nRecorded approval: " + approval,
-      ),
-    );
-    setDirty(true);
-    setChanges([]);
-    setDispositions({});
-    setApproval("");
-    setApprovalCheck(false);
-    setFollowup("");
-    setFee("");
-    setTiming("");
-    notify(
-      "New baseline recorded. Partial removals remain open for exact review; save this project to retain changes.",
-    );
+    if (result) {
+      setDialog(null);
+      setBaselineCheck(false);
+      setBaselineReason("");
+    }
   };
   if (questionSet) return <ClientForm set={questionSet} />;
 
@@ -686,7 +617,9 @@ export default function Workspace() {
               <i />
               {draft.analysis.mode === "gemini"
                 ? "GEMINI + VERIFICATION"
-                : "LOCAL SCANNER ACTIVE"}
+                : draft.analysis.mode === "adaption"
+                  ? "ADAPTION + VERIFICATION"
+                  : "LOCAL SCANNER ACTIVE"}
             </span>
             <button
               className="icon-button help-button"
@@ -719,7 +652,7 @@ export default function Workspace() {
                 <div className="heading-actions">
                   <button className="button secondary" onClick={save}>
                     <Save size={15} />
-                    {dirty ? "Save project" : "Save locally"}
+                    {dirty ? "Save project" : "Save project"}
                   </button>
                   <button
                     className="button secondary"
@@ -744,6 +677,52 @@ export default function Workspace() {
                   use your own client’s request.
                 </p>
               )}
+              <section
+                className="workspace-progress"
+                aria-label="Project progress"
+              >
+                <div>
+                  <span className="eyebrow">{backend}</span>
+                  <p>
+                    {draft.snapshots.length
+                      ? `${draft.snapshots.at(-1)!.label} recorded · review later changes in Scope guard.`
+                      : "Next: inspect evidence, clarify open decisions, then record a reviewed baseline."}
+                  </p>
+                </div>
+                <div className="button-row">
+                  <button
+                    className="text-button"
+                    onClick={() => setStage("conversation")}
+                  >
+                    1 Capture
+                  </button>
+                  <button
+                    className="text-button"
+                    onClick={() => setStage("questions")}
+                  >
+                    2 Resolve
+                  </button>
+                  <button
+                    className="text-button"
+                    onClick={() => setStage("review")}
+                  >
+                    3 Review
+                  </button>
+                  <button
+                    className="text-button"
+                    onClick={() => setStage("brief")}
+                  >
+                    4 Baseline
+                  </button>
+                  <button
+                    className="text-button"
+                    disabled={!draft.serverRevision || busy}
+                    onClick={() => void reloadServer()}
+                  >
+                    Reload saved copy
+                  </button>
+                </div>
+              </section>
               <div className="stats-grid">
                 {(["Confirmed", "Unclear", "Missing"] as const).map(
                   (status) => (
@@ -793,6 +772,9 @@ export default function Workspace() {
                 ))}
               </div>
 
+              {stage === "conversation" && (
+                <ConversationPanel draft={draft} act={act} busy={busy} />
+              )}
               {stage === "graph" && (
                 <>
                   <div className="graph-layout">
@@ -974,6 +956,28 @@ export default function Workspace() {
                               <Badge status={item.status} />
                               <ChevronDown size={15} />
                             </button>
+                            <label className="finding-review-check checkbox-label">
+                              <input
+                                type="checkbox"
+                                checked={(draft.reviewedIds || []).includes(
+                                  item.id,
+                                )}
+                                onChange={(e) =>
+                                  update({
+                                    reviewedIds: e.target.checked
+                                      ? [...(draft.reviewedIds || []), item.id]
+                                      : (draft.reviewedIds || []).filter(
+                                          (id) => id !== item.id,
+                                        ),
+                                  })
+                                }
+                              />{" "}
+                              Reviewed this{" "}
+                              {item.quote ? "source finding" : "open decision"}
+                              {item.sourceMessageId
+                                ? ` · ${item.sourceMessageId}`
+                                : ""}
+                            </label>
                             {selected === item.id && (
                               <div className="finding-detail">
                                 {item.quote && (
@@ -1065,256 +1069,261 @@ export default function Workspace() {
               )}
 
               {stage === "questions" && (
-                <div className="questions-layout">
-                  <section>
-                    <div className="section-heading">
-                      <div>
-                        <span className="eyebrow">
-                          Clarify before committing
-                        </span>
-                        <h2>Ask less. Resolve more.</h2>
-                        <p className="muted">
-                          Prioritized by decision importance and suggested
-                          planning dependencies.
-                        </p>
+                <>
+                  <HostedClarification
+                    draft={draft}
+                    questionIds={selectedQuestions.map((q) => q.id)}
+                    act={act}
+                    busy={busy}
+                  />
+                  <div className="questions-layout">
+                    <section>
+                      <div className="section-heading">
+                        <div>
+                          <span className="eyebrow">
+                            Clarify before committing
+                          </span>
+                          <h2>Ask less. Resolve more.</h2>
+                          <p className="muted">
+                            Prioritized by decision importance and suggested
+                            planning dependencies.
+                          </p>
+                        </div>
+                        <button
+                          className="button secondary small"
+                          onClick={() => setAllQuestions(!allQuestions)}
+                        >
+                          {allQuestions
+                            ? "Show top 5"
+                            : `All ${openQuestions.length} questions`}
+                        </button>
                       </div>
-                      <button
-                        className="button secondary small"
-                        onClick={() => setAllQuestions(!allQuestions)}
-                      >
-                        {allQuestions
-                          ? "Show top 7"
-                          : `All ${openQuestions.length} questions`}
-                      </button>
-                    </div>
-                    <div className="question-list">
-                      {openQuestions
-                        .slice(0, allQuestions ? 30 : 7)
-                        .map((q, n) => {
-                          const itemId = q.linkedItemId || q.id;
-                          return (
-                            <article className="question-card" key={q.id}>
-                              <div className="question-top">
-                                <label className="question-select">
-                                  <input
-                                    type="checkbox"
-                                    checked={!excluded.includes(q.id)}
-                                    onChange={() =>
-                                      setExcluded(
-                                        excluded.includes(q.id)
-                                          ? excluded.filter((id) => id !== q.id)
-                                          : [...excluded, q.id],
-                                      )
-                                    }
-                                  />
-                                  <span className="meta">
-                                    QUESTION {String(n + 1).padStart(2, "0")}
+                      <div className="question-list">
+                        {openQuestions
+                          .slice(0, allQuestions ? 30 : 5)
+                          .map((q, n) => {
+                            const itemId = q.linkedItemId || q.id;
+                            return (
+                              <article className="question-card" key={q.id}>
+                                <div className="question-top">
+                                  <label className="question-select">
+                                    <input
+                                      type="checkbox"
+                                      checked={!excluded.includes(q.id)}
+                                      onChange={() =>
+                                        setExcluded(
+                                          excluded.includes(q.id)
+                                            ? excluded.filter(
+                                                (id) => id !== q.id,
+                                              )
+                                            : [...excluded, q.id],
+                                        )
+                                      }
+                                    />
+                                    <span className="meta">
+                                      QUESTION {String(n + 1).padStart(2, "0")}
+                                    </span>
+                                  </label>
+                                  <span className={`priority ${q.priority}`}>
+                                    {q.priority === "high"
+                                      ? "Must clarify"
+                                      : "Good to clarify"}
                                   </span>
-                                </label>
-                                <span className={`priority ${q.priority}`}>
-                                  {q.priority === "high"
-                                    ? "Must clarify"
-                                    : "Good to clarify"}
-                                </span>
-                              </div>
-                              <label
-                                className="sr-only"
-                                htmlFor={`question-${q.id}`}
-                              >
-                                Edit question {n + 1}
-                              </label>
-                              <textarea
-                                className="question-editor"
-                                id={`question-${q.id}`}
-                                rows={2}
-                                value={questionText(q)}
-                                maxLength={1200}
-                                onChange={(e) =>
-                                  update({
-                                    questionEdits: {
-                                      ...draft.questionEdits,
-                                      [q.id]: e.target.value,
-                                    },
-                                  })
-                                }
-                              />
-                              <p className="question-why">{q.why}</p>
-                              {questionImpact(draft.analysis, itemId) > 0 && (
-                                <span className="impact-tag">
-                                  <GitBranch size={12} />
-                                  Informs{" "}
-                                  {questionImpact(draft.analysis, itemId)}{" "}
-                                  source items
-                                </span>
-                              )}
-                              <details
-                                className="answer-details"
-                                open={!!draft.answers[itemId]}
-                              >
-                                <summary>
-                                  <MessageSquare size={14} />
-                                  Record a client answer
-                                  <Plus size={14} />
-                                </summary>
-                                <label htmlFor={`answer-${q.id}`}>
-                                  Paste the client’s actual answer
+                                </div>
+                                <label
+                                  className="sr-only"
+                                  htmlFor={`question-${q.id}`}
+                                >
+                                  Edit question {n + 1}
                                 </label>
                                 <textarea
-                                  id={`answer-${q.id}`}
-                                  rows={3}
-                                  value={draft.answers[itemId] || ""}
+                                  className="question-editor"
+                                  id={`question-${q.id}`}
+                                  rows={2}
+                                  value={questionText(q)}
+                                  maxLength={1200}
                                   onChange={(e) =>
                                     update({
-                                      answers: {
-                                        ...draft.answers,
-                                        [itemId]: e.target.value,
+                                      questionEdits: {
+                                        ...draft.questionEdits,
+                                        [q.id]: e.target.value,
                                       },
                                     })
                                   }
-                                  maxLength={5000}
-                                  placeholder="Their exact words. Leave undecided answers open."
                                 />
-                                <small>
-                                  Review the answer against the question.
-                                  Applying it records your review; it does not
-                                  authenticate the client.
-                                </small>
-                                <AnswerReview
-                                  answer={draft.answers[itemId] || ""}
-                                  item={draft.analysis.items.find(
-                                    (i) => i.id === itemId,
-                                  )}
-                                  previousAnswer={draft.approved[itemId]}
-                                  onApply={() => approveAnswer(itemId)}
-                                />
-                              </details>
-                            </article>
-                          );
-                        })}
-                      {!openQuestions.length && (
-                        <div className="empty-state">
-                          <CheckCheck size={34} />
-                          <h3>Suggested questions resolved.</h3>
-                          <p>
-                            Review the brief for any omissions before recording
-                            a baseline.
-                          </p>
-                          <button
-                            className="button primary"
-                            onClick={() => setStage("brief")}
-                          >
-                            Review project brief
-                            <ArrowRight size={15} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                    {Object.keys(draft.approved).length > 0 && (
-                      <details className="panel approved-answers">
-                        <summary>
-                          <CheckCheck size={16} />
-                          {Object.keys(draft.approved).length} reviewed
-                          answer(s)
-                        </summary>
-                        {Object.entries(draft.approved).map(([id, answer]) => (
-                          <div className="approved-answer" key={id}>
-                            <b>
-                              {draft.analysis.items.find((i) => i.id === id)
-                                ?.label || id}
-                            </b>
-                            <p>{answer}</p>
-                            {draft.answers[id]?.trim() &&
-                              draft.answers[id].trim() !== answer.trim() && (
-                                <div className="notice">
-                                  <div>
-                                    <span className="eyebrow">
-                                      New pending reply · review before
-                                      replacing
-                                    </span>
-                                    <AnswerReview
-                                      answer={draft.answers[id]}
-                                      previousAnswer={answer}
-                                      onApply={() => approveAnswer(id)}
-                                    />
-                                  </div>
-                                </div>
-                              )}
+                                <p className="question-why">{q.why}</p>
+                                {questionImpact(draft.analysis, itemId) > 0 && (
+                                  <span className="impact-tag">
+                                    <GitBranch size={12} />
+                                    Informs{" "}
+                                    {questionImpact(
+                                      draft.analysis,
+                                      itemId,
+                                    )}{" "}
+                                    source items
+                                  </span>
+                                )}
+                                <details
+                                  className="answer-details"
+                                  open={!!draft.answers[itemId]}
+                                >
+                                  <summary>
+                                    <MessageSquare size={14} />
+                                    Record a client answer
+                                    <Plus size={14} />
+                                  </summary>
+                                  <label htmlFor={`answer-${q.id}`}>
+                                    Paste the client’s actual answer
+                                  </label>
+                                  <textarea
+                                    id={`answer-${q.id}`}
+                                    rows={3}
+                                    value={draft.answers[itemId] || ""}
+                                    onChange={(e) =>
+                                      update({
+                                        answers: {
+                                          ...draft.answers,
+                                          [itemId]: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    maxLength={5000}
+                                    placeholder="Their exact words. Leave undecided answers open."
+                                  />
+                                  <small>
+                                    Review the answer against the question.
+                                    Applying it records your review; it does not
+                                    authenticate the client.
+                                  </small>
+                                  <AnswerReview
+                                    answer={draft.answers[itemId] || ""}
+                                    item={draft.analysis.items.find(
+                                      (i) => i.id === itemId,
+                                    )}
+                                    previousAnswer={draft.approved[itemId]}
+                                    onApply={() => approveAnswer(itemId)}
+                                  />
+                                </details>
+                              </article>
+                            );
+                          })}
+                        {!openQuestions.length && (
+                          <div className="empty-state">
+                            <CheckCheck size={34} />
+                            <h3>Suggested questions resolved.</h3>
+                            <p>
+                              Review the brief for any omissions before
+                              recording a baseline.
+                            </p>
                             <button
-                              className="text-button"
-                              onClick={() => {
-                                const approved = { ...draft.approved };
-                                delete approved[id];
-                                setDraft((d) =>
-                                  withEvent(
-                                    d,
-                                    { approved },
-                                    "answer",
-                                    "Answer reopened",
-                                    id,
-                                  ),
-                                );
-                                setDirty(true);
-                              }}
+                              className="button primary"
+                              onClick={() => setStage("brief")}
                             >
-                              Reopen decision
-                              <RotateCcw size={12} />
+                              Review project brief
+                              <ArrowRight size={15} />
                             </button>
                           </div>
-                        ))}
-                      </details>
-                    )}
-                  </section>
-                  <aside className="panel question-send">
-                    <span className="eyebrow">
-                      <MessageSquare size={14} />
-                      Client-ready message
-                    </span>
-                    <h3>A clearer conversation.</h3>
-                    <div className="segmented">
+                        )}
+                      </div>
+                      {Object.keys(draft.approved).length > 0 && (
+                        <details className="panel approved-answers">
+                          <summary>
+                            <CheckCheck size={16} />
+                            {Object.keys(draft.approved).length} reviewed
+                            answer(s)
+                          </summary>
+                          {Object.entries(draft.approved).map(
+                            ([id, answer]) => (
+                              <div className="approved-answer" key={id}>
+                                <b>
+                                  {draft.analysis.items.find((i) => i.id === id)
+                                    ?.label || id}
+                                </b>
+                                <p>{answer}</p>
+                                {draft.answers[id]?.trim() &&
+                                  draft.answers[id].trim() !==
+                                    answer.trim() && (
+                                    <div className="notice">
+                                      <div>
+                                        <span className="eyebrow">
+                                          New pending reply · review before
+                                          replacing
+                                        </span>
+                                        <AnswerReview
+                                          answer={draft.answers[id]}
+                                          previousAnswer={answer}
+                                          onApply={() => approveAnswer(id)}
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
+                                <button
+                                  className="text-button"
+                                  onClick={() =>
+                                    void act({ action: "reopen", itemId: id })
+                                  }
+                                >
+                                  Reopen decision
+                                  <RotateCcw size={12} />
+                                </button>
+                              </div>
+                            ),
+                          )}
+                        </details>
+                      )}
+                    </section>
+                    <aside className="panel question-send">
+                      <span className="eyebrow">
+                        <MessageSquare size={14} />
+                        Client-ready message
+                      </span>
+                      <h3>A clearer conversation.</h3>
+                      <div className="segmented">
+                        <button
+                          className={friendly ? "active" : ""}
+                          onClick={() => setFriendly(true)}
+                        >
+                          Friendly
+                        </button>
+                        <button
+                          className={!friendly ? "active" : ""}
+                          onClick={() => setFriendly(false)}
+                        >
+                          Formal
+                        </button>
+                      </div>
+                      <pre>{questionMessage}</pre>
                       <button
-                        className={friendly ? "active" : ""}
-                        onClick={() => setFriendly(true)}
+                        className="button primary full"
+                        disabled={!selectedQuestions.length}
+                        onClick={() => copy(questionMessage)}
                       >
-                        Friendly
+                        <Copy size={14} />
+                        Copy {selectedQuestions.length} question(s)
                       </button>
                       <button
-                        className={!friendly ? "active" : ""}
-                        onClick={() => setFriendly(false)}
+                        className="button secondary full"
+                        disabled={!selectedQuestions.length}
+                        onClick={() => setDialog("share")}
                       >
-                        Formal
+                        <Link2 size={14} />
+                        Portable offline question link
                       </button>
-                    </div>
-                    <pre>{questionMessage}</pre>
-                    <button
-                      className="button primary full"
-                      disabled={!selectedQuestions.length}
-                      onClick={() => copy(questionMessage)}
-                    >
-                      <Copy size={14} />
-                      Copy {selectedQuestions.length} question(s)
-                    </button>
-                    <button
-                      className="button secondary full"
-                      disabled={!selectedQuestions.length}
-                      onClick={() => setDialog("share")}
-                    >
-                      <Link2 size={14} />
-                      Create client question link
-                    </button>
-                    <button
-                      className="text-button"
-                      onClick={() => replyInput.current?.click()}
-                    >
-                      <Upload size={13} />
-                      Import client answers
-                    </button>
-                    <p className="fine-print">
-                      Only you send the questions. Links include selected
-                      questions and the project title; replies return as a file
-                      for your review.
-                    </p>
-                  </aside>
-                </div>
+                      <button
+                        className="text-button"
+                        onClick={() => replyInput.current?.click()}
+                      >
+                        <Upload size={13} />
+                        Import client answers
+                      </button>
+                      <p className="fine-print">
+                        Use the hosted handoff above for direct replies. The
+                        portable offline option returns answers as a file and
+                        remains available as a fallback.
+                      </p>
+                    </aside>
+                  </div>
+                </>
               )}
 
               {stage === "brief" && (
@@ -1435,7 +1444,8 @@ export default function Workspace() {
                         <ArrowRight size={15} />
                       </button>
                       <small>
-                        Local record. No authenticated client signature.
+                        Private backend record. No authenticated client
+                        signature.
                       </small>
                     </div>
                     <button
@@ -1449,212 +1459,9 @@ export default function Workspace() {
                 </div>
               )}
 
-              {stage === "scope" &&
-                (!baseline ? (
-                  <div className="empty-state scope-empty">
-                    <ShieldCheck size={44} />
-                    <span className="eyebrow">
-                      A reference before a comparison
-                    </span>
-                    <h2>First, define the starting point.</h2>
-                    <p>
-                      Review the brief and record a scope baseline. Then compare
-                      follow-up requests against that exact snapshot.
-                    </p>
-                    <button
-                      className="button primary"
-                      onClick={() => setStage("brief")}
-                    >
-                      Review brief & record baseline
-                      <ArrowRight size={16} />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="scope-layout">
-                    <section className="panel scope-input">
-                      <div className="panel-heading">
-                        <div>
-                          <span className="eyebrow">Change intelligence</span>
-                          <h2>Small request. Bigger scope?</h2>
-                        </div>
-                        <span className="baseline-label">
-                          <ShieldCheck size={13} />
-                          {baseline.label}
-                        </span>
-                      </div>
-                      <p className="muted">
-                        Compare a follow-up against the latest recorded
-                        baseline. Results are suggestions for human review.
-                      </p>
-                      <label htmlFor="followup">New client message</label>
-                      <textarea
-                        id="followup"
-                        rows={5}
-                        value={followup}
-                        onChange={(e) => {
-                          setFollowup(e.target.value);
-                          if (changes.length) {
-                            setChanges([]);
-                            setDispositions({});
-                          }
-                        }}
-                        maxLength={5000}
-                        placeholder="Could we also add…"
-                      />
-                      <div className="button-row">
-                        <button
-                          className="button primary"
-                          disabled={followup.trim().length < 3}
-                          onClick={() => {
-                            setChanges(compareScope(baseline, followup));
-                            setDispositions({});
-                            setApproval("");
-                            setApprovalCheck(false);
-                          }}
-                        >
-                          <ShieldCheck size={15} />
-                          Compare with baseline
-                        </button>
-                        <button
-                          className="text-button"
-                          onClick={() => {
-                            setFollowup(
-                              "Could we also add a rewards programme and delivery tracking? Please add online payments too. Make it feel smoother before launch.",
-                            );
-                            setChanges([]);
-                          }}
-                        >
-                          Use sample follow-up
-                          <ArrowUpRight size={12} />
-                        </button>
-                      </div>
-                      {changes.length > 0 && (
-                        <div className="change-list">
-                          {changes.map((c) => (
-                            <article className="change-card" key={c.id}>
-                              <div>
-                                <span
-                                  className={`change-kind ${c.kind === "Potential addition" ? "addition" : ""}`}
-                                >
-                                  {c.kind}
-                                </span>
-                                <select
-                                  aria-label={`Review change: ${c.quote}`}
-                                  value={dispositions[c.id] || "Review needed"}
-                                  onChange={(e) =>
-                                    setDispositions({
-                                      ...dispositions,
-                                      [c.id]: e.target.value,
-                                    })
-                                  }
-                                >
-                                  <option>Review needed</option>
-                                  <option>Propose</option>
-                                  <option>Reject</option>
-                                  <option>Ask client</option>
-                                </select>
-                              </div>
-                              <blockquote>“{c.quote}”</blockquote>
-                              <p>{c.reason}</p>
-                              <span className="meta">
-                                {c.related.length} POSSIBLE BASELINE
-                                CONNECTION(S)
-                              </span>
-                              {c.related.length > 0 && (
-                                <details>
-                                  <summary>
-                                    View related baseline wording
-                                  </summary>
-                                  {baseline.items
-                                    .filter((i) => c.related.includes(i.id))
-                                    .map((i) => (
-                                      <p key={i.id}>
-                                        “{i.answer || i.quote || i.label}”
-                                      </p>
-                                    ))}
-                                </details>
-                              )}
-                            </article>
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                    <aside className="panel change-proposal">
-                      <span className="eyebrow">
-                        <FileText size={14} />
-                        Human-reviewed proposal
-                      </span>
-                      <h3>Agree before adding.</h3>
-                      <p className="muted">
-                        Choose “Propose” on specific changes. Fees and dates
-                        come from you.
-                      </p>
-                      <label htmlFor="change-fee">Fee or revised total</label>
-                      <input
-                        id="change-fee"
-                        value={fee}
-                        onChange={(e) => setFee(e.target.value)}
-                        placeholder="To be confirmed"
-                        maxLength={300}
-                      />
-                      <label htmlFor="change-time">Timeline impact</label>
-                      <input
-                        id="change-time"
-                        value={timing}
-                        onChange={(e) => setTiming(e.target.value)}
-                        placeholder="To be confirmed"
-                        maxLength={300}
-                      />
-                      <pre>{proposal}</pre>
-                      <button
-                        className="button secondary full"
-                        disabled={!proposalChanges.length}
-                        onClick={() => copy(proposal)}
-                      >
-                        <Copy size={14} />
-                        Copy change proposal
-                      </button>
-                      <div className="approval-record">
-                        <label htmlFor="approval-text">
-                          Client’s explicit approval
-                        </label>
-                        <textarea
-                          id="approval-text"
-                          value={approval}
-                          onChange={(e) => setApproval(e.target.value)}
-                          rows={3}
-                          placeholder="Paste the approval you actually received…"
-                          maxLength={3000}
-                        />
-                        <label className="checkbox-label">
-                          <input
-                            type="checkbox"
-                            checked={approvalCheck}
-                            onChange={(e) => setApprovalCheck(e.target.checked)}
-                          />
-                          I reviewed this approval against the selected changes.
-                        </label>
-                        <button
-                          className="button primary full"
-                          disabled={
-                            !proposalChanges.length ||
-                            approval.trim().length < 8 ||
-                            !approvalCheck ||
-                            draft.snapshots.length >= 50
-                          }
-                          onClick={applyChanges}
-                        >
-                          Record reviewed changes
-                          <Check size={14} />
-                        </button>
-                        <small>
-                          Records your review, not an authenticated client
-                          signature. No automatic fee or schedule estimates.
-                        </small>
-                      </div>
-                    </aside>
-                  </div>
-                ))}
+              {stage === "scope" && (
+                <ScopeVersionPanel draft={draft} act={act} busy={busy} />
+              )}
 
               {stage === "replay" && (
                 <div className="replay-layout">
@@ -1837,20 +1644,32 @@ export default function Workspace() {
                       </div>
                       {pendingDelete === p.id ? (
                         <div className="delete-confirm">
-                          <span>Delete from this browser?</span>
+                          <span>
+                            Delete saved project and revoke its client links?
+                          </span>
                           <button
                             className="text-button error-text"
-                            onClick={() => {
+                            onClick={async () => {
                               try {
+                                if (p.serverRevision)
+                                  await workspaceRequest(`/${p.id}`, "DELETE", {
+                                    revision: p.serverRevision,
+                                  });
                                 const next = saved.filter((v) => v.id !== p.id);
                                 writeProjects(next);
                                 setSaved(next);
                                 setPendingDelete("");
+                                if (draft.id === p.id) {
+                                  const fresh = makeProject("New project", "Paste a client brief to begin.");
+                                  setDraft(fresh);
+                                  setDirty(false);
+                                  sessionStorage.removeItem("scopelens.lastProject");
+                                }
                                 notify(
-                                  "Saved project deleted from this browser.",
+                                  "Saved project deleted; hosted links revoked.",
                                 );
                               } catch {
-                                notify("Could not update browser storage.");
+                                notify("Could not delete the project. Reload its saved version and try again.");
                               }
                             }}
                           >
@@ -2017,6 +1836,41 @@ export default function Workspace() {
           </p>
           <div className="export-options">
             <button
+              onClick={() =>
+                downloadFile(
+                  `${slug(draft.title)}-scope-pack.html`,
+                  scopePackHtml(draft),
+                  "text/html",
+                )
+              }
+            >
+              <FileText size={23} />
+              <span>
+                <b>Client scope pack</b>
+                <small>
+                  Styled HTML with exclusions, decisions, version changes and
+                  evidence. Open and print to PDF.
+                </small>
+              </span>
+              <Download size={16} />
+            </button>
+            <button
+              onClick={() =>
+                downloadFile(
+                  `${slug(draft.title)}-scope-pack.md`,
+                  scopePack(draft),
+                  "text/markdown",
+                )
+              }
+            >
+              <FileText size={23} />
+              <span>
+                <b>Scope pack Markdown</b>
+                <small>Internal notes and full source messages omitted.</small>
+              </span>
+              <Download size={16} />
+            </button>
+            <button
               onClick={() => {
                 downloadFile(
                   `${slug(draft.title)}.md`,
@@ -2128,6 +1982,20 @@ export default function Workspace() {
             snapshot. This does not resolve open decisions or verify client
             agreement.
           </p>
+          <p className="notice">
+            {(draft.reviewedIds || []).length} / {draft.analysis.items.length}{" "}
+            findings reviewed. Review each finding and open decision in Evidence
+            ledger. Unknown decisions may remain open.
+          </p>
+          <button
+            className="text-button"
+            onClick={() => {
+              setDialog(null);
+              setStage("review");
+            }}
+          >
+            Review evidence ledger
+          </button>
           <div className="baseline-summary">
             <span>
               <b>{counts.Confirmed}</b> stated / reviewed
@@ -2161,7 +2029,13 @@ export default function Workspace() {
           </label>
           <button
             className="button primary full"
-            disabled={!baselineCheck}
+            disabled={
+              !baselineCheck ||
+              busy ||
+              draft.analysis.items.some(
+                (i) => !(draft.reviewedIds || []).includes(i.id),
+              )
+            }
             onClick={createBaseline}
           >
             <ShieldCheck size={15} />

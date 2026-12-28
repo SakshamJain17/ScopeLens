@@ -13,3 +13,6 @@ public/pdf.worker.min.mjs
 # Local design research and hosting metadata
 .superdesign/
 .vercel/
+
+# Backend job and baseline data (never include in source archive)
+.scopelens/

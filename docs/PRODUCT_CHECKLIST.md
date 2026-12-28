@@ -20,7 +20,7 @@
 - [x] Local PDF/text import, Markdown/clipboard/print-PDF export and JSON backup.
 - [x] Explicit browser saves and saved-project reopening.
 - [x] Responsive desktop/mobile layouts and reduced-motion support.
-- [x] Source credits, license notices, build checks and 32 automated tests.
+- [x] Source credits, license notices, build checks and the automated regression suite.
 
 ## Implemented but needs external configuration or further validation
 
@@ -43,18 +43,18 @@
 
 See [Round 3 commitments](ROUND3_COMMITMENTS.md) for the exact scope and acceptance criteria.
 
-- [ ] Direct hosted client clarification with pending replies and project isolation.
-- [ ] Evidence-based multi-message conversation reconciliation.
-- [ ] Precise item-level scope-version comparison and partial removal.
+- [x] Implemented locally: direct client clarification, pending replies and project isolation. External hosting pending.
+- [x] Implemented locally: supported message-level reconciliation and conflict review.
+- [x] Implemented locally: item-level versions and supported exact partial removal.
 
 ## Other useful next features, not implemented
 
 - [ ] Cloud project storage and opt-in cross-device sync.
-- [ ] Direct hosted client replies, replacing the answer-file return step.
+- [x] Direct replies implemented; portable answer files retained as an offline fallback.
 - [ ] Accounts, project permissions and authenticated approvals.
 - [ ] Human-evaluated multilingual extraction beyond current rules/provider behavior.
-- [ ] More precise semantic conflict and partial-removal review.
-- [ ] Multi-document conversation history with per-message provenance.
+- [x] Supported deterministic conflict/partial-removal review; broader semantic coverage remains future work.
+- [x] Explicit multi-message history with per-message provenance; document extraction remains local.
 - [ ] Automated regression checks for the deployed site.
 
 Cross-project knowledge graphs, custom-trained models, marketplaces, payment collection and project execution are not part of the current product. The graph is computed from reviewed project records; dependencies are planning suggestions.
@@ -62,3 +62,7 @@ Cross-project knowledge graphs, custom-trained models, marketplaces, payment col
 ## Current assessment
 
 Engineering judgment, not a benchmark or predicted judging result: **8/10 as a hackathon MVP; 6/10 as a production service**. The local central workflow is connected and tested. Real provider validation, user evaluation, cloud durability and authenticated client collaboration remain the main gaps. The interface uses a single interactive product metaphor and a short entry flow; its effectiveness still needs user feedback.
+
+## Unified release verification
+
+See IMPLEMENTATION_STATUS.md and VERIFICATION.md for current backend, client handoff, exact versioning, exports and verification. Older numeric self-assessments above are historical engineering opinions, not current benchmark scores or predicted judging results. Independent research and deployment are not claimed complete.

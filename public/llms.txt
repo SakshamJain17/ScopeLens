@@ -1,0 +1,20 @@
+ScopeLens — evidence before agreement
+
+A source-linked scope workspace with local analysis, reviewed client replies and precise scope versions.
+
+Repository entry points:
+- README.md: run and verify
+- docs/REVIEWER_GUIDE.md: rubric-to-source/test map
+- docs/IMPLEMENTATION_STATUS.md: implementation versus external verification
+- docs/ROUND3_COMMITMENTS.md: exact three recorded improvements
+- docs/ARCHITECTURE.md: data flow, transactions and provenance
+- docs/API.md: project/client command contracts
+- docs/VERIFICATION.md: actual checks and limitations
+- docs/workspace-evaluation.json: fictional regression results with provenance disclosure
+- THIRD_PARTY_NOTICES.md: reuse, licensing and AI assistance
+
+UI: /workspace
+Health: /api/health
+Client links: /client/<capability-token>
+
+Use the documented tests and fresh input to assess behavior. Synthetic cases do not establish universal accuracy. The new backend has been verified locally and is not claimed deployed to the old Vercel site. No authenticated client signature, custom-trained model, GNN or independent user-study result is claimed.
