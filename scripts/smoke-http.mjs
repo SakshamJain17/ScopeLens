@@ -112,8 +112,51 @@ try {
     (await call(`/api/client/${token}`, "GET", undefined, false)).status,
     404,
   );
+  await command({
+    action: "messages",
+    messages: [
+      ...project.messages,
+      {
+        id: crypto.randomUUID(),
+        role: "client",
+        sender: "Synthetic client",
+        sentAt: null,
+        text: "Use compostable packaging.",
+      },
+    ],
+  });
+  const coverage = (await call(`/api/projects/${project.id}`)).data.coverage;
+  const missed = coverage.find((s) => s.state === "unreviewed");
+  assert(missed, "Source blind spot must be visible");
+  const blocked = await call(`/api/projects/${project.id}`, "POST", {
+    revision: project.serverRevision,
+    requestId: crypto.randomUUID(),
+    payload: { action: "baseline", reviewed: true },
+  });
+  assert.equal(blocked.status, 409);
+  await command({
+    action: "coverage",
+    segmentId: missed.segmentId,
+    decision: "clarify",
+    category: "deliverable",
+    reviewed: true,
+  });
+  const finding = project.analysis.items.find((i) =>
+    i.id.startsWith("manual-"),
+  );
+  assert.equal(finding.status, "Unclear");
+  const reviewed = await call("/api/projects", "POST", {
+    ...project,
+    reviewedIds: project.analysis.items.map((i) => i.id),
+  });
+  assert.equal(reviewed.status, 200);
+  project = reviewed.data.project;
+  await command({ action: "baseline", reviewed: true });
+  assert.equal(project.snapshots[2].sourceReview.clarify, 1);
+  assert(!project.snapshots[2].entries.some((e) => /compostable/.test(e.text)));
+  assert.equal(JSON.stringify(project.snapshots[0]), first);
   console.log(
-    "PASS: local extraction → private save → question-only link → pending partial response → reviewed baseline → exact partial removal/exclusion reversal → immutable history → revocation. No provider calls.",
+    "PASS: local extraction → private save → question-only link → pending partial response → reviewed baseline → exact partial removal/exclusion reversal → immutable history → revocation → visible source blind spot → blocked baseline → unconfirmed clarification → reviewed source coverage. No provider calls.",
   );
 } finally {
   if (project?.serverRevision)

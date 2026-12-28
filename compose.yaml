@@ -1,0 +1,23 @@
+# Local verification only. Provisioning a public host requires separate approval.
+services:
+  scopelens:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      SCOPELENS_DATA_DIR: /data/scopelens
+      SCOPELENS_JOBS_ENABLED: "false"
+      SCOPELENS_PAID_JOBS_APPROVED: "false"
+      SCOPELENS_PAID_EVAL_APPROVED: "false"
+    volumes:
+      - workspace-data:/data/scopelens
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+volumes:
+  workspace-data:

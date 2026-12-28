@@ -33,3 +33,13 @@ Explicit save updates editable title, notes, question edits, answers, brief, che
 Limits: 100 projects per owner; 50 source messages/5,000 combined source characters; 50 baselines; 30 questions/link; 30 submissions/link; 2,000 characters/client answer. Cookie loss requires exported backup. There is no cloud account sync/recovery, authenticated client signature or automatic mail sending.
 
 Existing `/api/analyze` and `/api/transcribe` remain supported. Local analysis uses no provider. Optional experimental `/api/jobs` routes remain disabled in production unless explicitly configured; `/processing` redirects to the main workspace.
+
+## Guided source review and capture
+
+`GET /api/projects/:id` additionally returns literal `coverage` passages and a derived `nextAction`, scoped to the owner. Coverage describes exact message spans and does not measure semantic completeness.
+
+`coverage` command payload: `{ action: "coverage", segmentId, decision: "context" | "clarify", category?: "deliverable" | "constraint" | "responsibility" | "other", reviewed: true }`. It targets an uncovered/current passage derived by the backend; caller-supplied quotations/offsets are not used. Clarification creates an Unclear finding and a source-linked question for client messages. A builder/context message cannot become a client commitment. Moving a passage back to context removes its pending manual finding/answer, invalidates links, and leaves existing snapshots immutable. Commands are revision checked and idempotent; coverage records are normalized in `coverage_reviews`.
+
+Baselines reject unreviewed coverage passages as well as unreviewed findings and unresolved conflicts. Snapshot `sourceReview` records literal-review counts. Generic saves cannot replace `coverageReviews` or `sourceImport`.
+
+A reviewed import stores `sourceImport` with `format`, complete `rawText`, `reviewed: true`, and message-to-original UTF-16 `ranges`. The backend checks body equality, bounds, duplicate mappings and overlap. The acknowledgement is a builder-supplied review assertion, not an authenticated identity or proof of human inspection. Existing source messages and subsequent additions retain stable IDs. The raw import is historical evidence for the originally captured messages; later appended messages are separate source records.

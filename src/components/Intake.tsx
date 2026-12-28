@@ -10,6 +10,9 @@ import {
   Sparkles,
   Loader2,
 } from "lucide-react";
+import ConversationImport, { type CaptureSource } from "./ConversationImport";
+import { previewThread } from "@/lib/domain/thread-import";
+import { sourceText } from "@/lib/domain/conversation";
 import { samples } from "@/lib/samples";
 import { readDocument } from "@/lib/import";
 import { maskPrivateText } from "@/lib/privacy";
@@ -37,7 +40,12 @@ export default function Intake({
   initialMode = "local",
   error,
 }: {
-  onAnalyze: (title: string, text: string, mode: "local" | "gemini") => void;
+  onAnalyze: (
+    title: string,
+    text: string,
+    mode: "local" | "gemini",
+    capture?: CaptureSource,
+  ) => void;
   busy: boolean;
   providerConfigured: boolean;
   initialText?: string;
@@ -45,6 +53,7 @@ export default function Intake({
   initialMode?: "local" | "gemini";
   error: string;
 }) {
+  const [showImport, setShowImport] = useState(false);
   const [title, setTitle] = useState(initialTitle);
   const [text, setText] = useState(initialText);
   const [mode, setMode] = useState(initialMode);
@@ -157,6 +166,16 @@ export default function Intake({
     <form
       onSubmit={(e) => {
         e.preventDefault();
+        if (showImport || previewThread(text).format !== "plain") {
+          setShowImport(true);
+          setFileError("");
+          requestAnimationFrame(() =>
+            document
+              .getElementById("import-heading")
+              ?.scrollIntoView({ block: "start" }),
+          );
+          return;
+        }
         onAnalyze(title.trim() || "Untitled project", text, mode);
       }}
       className="intake-form"
@@ -189,6 +208,34 @@ export default function Intake({
         minLength={3}
         maxLength={5000}
       />
+      <button
+        type="button"
+        className="text-button"
+        disabled={busy}
+        onClick={() => {
+          setShowImport(!showImport);
+          setFileError("");
+        }}
+      >
+        {showImport
+          ? "Close conversation preview"
+          : "Import a conversation — review senders first"}
+      </button>
+      {showImport && text.trim().length >= 3 && (
+        <ConversationImport
+          key={text}
+          text={text}
+          busy={busy}
+          onAccept={(capture) =>
+            onAnalyze(
+              title.trim() || "Untitled project",
+              sourceText(capture.messages),
+              "local",
+              capture,
+            )
+          }
+        />
+      )}
       <div className="input-tools">
         <input
           className="sr-only"
@@ -351,6 +398,7 @@ export default function Intake({
         className="button primary full analyze-button"
         disabled={
           busy ||
+          showImport ||
           !!working ||
           recording ||
           text.trim().length < 3 ||
@@ -363,7 +411,8 @@ export default function Intake({
           </>
         ) : (
           <>
-            <Sparkles size={16} /> Build project intelligence
+            <Sparkles size={16} />{" "}
+            {showImport ? "Review message roles above" : "Analyze this brief"}
             <ArrowUpRight size={16} />
           </>
         )}

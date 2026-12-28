@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Draft } from "@/lib/types";
 import { workspaceRequest } from "@/lib/workspace-client";
+import { pendingAnswerCount } from "@/lib/domain/journey";
 import { reviewAnswer } from "@/lib/answer-review";
 type Action = (payload: Record<string, unknown>) => Promise<any>;
 type Inbox = {
@@ -26,11 +27,13 @@ export default function HostedClarification({
   questionIds,
   act,
   busy,
+  onPendingChange,
 }: {
   draft: Draft;
   questionIds: string[];
   act: Action;
   busy: boolean;
+  onPendingChange?: (count: number) => void;
 }) {
   const [inbox, setInbox] = useState<Inbox>({
       links: [],
@@ -46,6 +49,7 @@ export default function HostedClarification({
     try {
       const result = await workspaceRequest(`/${draft.id}`);
       setInbox(result);
+      onPendingChange?.(pendingAnswerCount(result));
       setError("");
     } catch (e) {
       setError((e as Error).message);
@@ -203,7 +207,9 @@ export default function HostedClarification({
                     }
                   >
                     {rejected
-                      ? "Rejected — scope unchanged"
+                      ? unresolved
+                        ? "Reviewed — remains open"
+                        : "Rejected — scope unchanged"
                       : applied
                         ? "Applied after review"
                         : unresolved
@@ -223,7 +229,9 @@ export default function HostedClarification({
                       })
                     }
                   >
-                    Reject response — keep scope unchanged
+                    {unresolved
+                      ? "Acknowledge uncertain reply — keep open"
+                      : "Reject response — keep scope unchanged"}
                   </button>
                 </div>
               );

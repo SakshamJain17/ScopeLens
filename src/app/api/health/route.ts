@@ -7,7 +7,7 @@ export async function GET() {
       {
         status: "ok",
         application: "ScopeLens",
-        schemaVersion: 2,
+        schemaVersion: 3,
         localAnalysis: true,
         database: "available",
         storage: "persistent SQLite volume required",

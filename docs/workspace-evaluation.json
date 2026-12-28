@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-28T11:00:05.817Z",
+  "generatedAt": "2026-12-28T12:37:50.784Z",
   "provenance": "Fictional labeled scenarios authored for this implementation. Separate from the earlier provider fixtures; independent human adjudication is pending. Never training data.",
   "mode": "deterministic-local",
   "cases": 50,
   "passed": 50,
-  "p50Ms": 0.4460420000000056,
-  "p95Ms": 1.3859999999999957,
+  "p50Ms": 0.48099999999999454,
+  "p95Ms": 1.2627080000000035,
   "externalCostUsd": 0,
   "liveModelMeasured": false,
   "humanAdjudicated": false,
@@ -15,350 +15,350 @@
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 10.428042000000005
+      "latencyMs": 10.365458000000018
     },
     {
       "id": "conditional-2",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 1.2843330000000037
+      "latencyMs": 1.2179999999999893
     },
     {
       "id": "conditional-3",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.8089999999999975
+      "latencyMs": 0.7777089999999873
     },
     {
       "id": "conditional-4",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.4402080000000126
+      "latencyMs": 0.42541599999998425
     },
     {
       "id": "conditional-5",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.9347910000000184
+      "latencyMs": 0.9411249999999995
     },
     {
       "id": "conditional-6",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.41304199999999014
+      "latencyMs": 0.44233399999998824
     },
     {
       "id": "conditional-7",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.43425000000002
+      "latencyMs": 0.4440829999999778
     },
     {
       "id": "conditional-8",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.37375000000000114
+      "latencyMs": 0.42916700000000674
     },
     {
       "id": "conditional-9",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.3687500000000057
+      "latencyMs": 0.37350000000000705
     },
     {
       "id": "conditional-10",
       "group": "conditional",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.8241250000000093
+      "latencyMs": 0.39345800000000963
     },
     {
       "id": "exclusion-1",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 1.3859999999999957
+      "latencyMs": 1.2627080000000035
     },
     {
       "id": "exclusion-2",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.5169589999999857
+      "latencyMs": 0.4820839999999862
     },
     {
       "id": "exclusion-3",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.481207999999981
+      "latencyMs": 0.8151670000000024
     },
     {
       "id": "exclusion-4",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.43266700000000924
+      "latencyMs": 0.48808300000001736
     },
     {
       "id": "exclusion-5",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.4529589999999928
+      "latencyMs": 0.5188330000000008
     },
     {
       "id": "exclusion-6",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.4647080000000017
+      "latencyMs": 0.509208000000001
     },
     {
       "id": "exclusion-7",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.4460420000000056
+      "latencyMs": 0.49920900000000756
     },
     {
       "id": "exclusion-8",
       "group": "exclusion",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.43487500000000523
+      "latencyMs": 0.4685829999999953
     },
     {
       "id": "explicit-1",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.2789579999999887
+      "latencyMs": 0.32537499999997976
     },
     {
       "id": "explicit-2",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.24937499999998636
+      "latencyMs": 0.27966700000001765
     },
     {
       "id": "explicit-3",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.23216600000000653
+      "latencyMs": 0.27137500000000614
     },
     {
       "id": "explicit-4",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.276457999999991
+      "latencyMs": 0.2897090000000162
     },
     {
       "id": "explicit-5",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.2539160000000038
+      "latencyMs": 0.28479200000001015
     },
     {
       "id": "explicit-6",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.3041249999999991
+      "latencyMs": 0.3042080000000169
     },
     {
       "id": "explicit-7",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.30054199999997877
+      "latencyMs": 0.3080410000000029
     },
     {
       "id": "explicit-8",
       "group": "explicit",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.2692089999999894
+      "latencyMs": 0.28649999999998954
     },
     {
       "id": "background-1",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.7671670000000006
+      "latencyMs": 0.5150830000000042
     },
     {
       "id": "background-2",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.3770420000000172
+      "latencyMs": 0.5857919999999979
     },
     {
       "id": "background-3",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.4333750000000123
+      "latencyMs": 0.3431670000000224
     },
     {
       "id": "background-4",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.40866700000000833
+      "latencyMs": 0.3196670000000097
     },
     {
       "id": "background-5",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.3560410000000047
+      "latencyMs": 0.3322499999999877
     },
     {
       "id": "background-6",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.32637499999998454
+      "latencyMs": 0.3321669999999983
     },
     {
       "id": "background-7",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.31912500000001387
+      "latencyMs": 0.3014579999999967
     },
     {
       "id": "background-8",
       "group": "background",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.6688749999999857
+      "latencyMs": 0.6506669999999986
     },
     {
       "id": "speaker-1",
       "group": "speaker",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.6058749999999975
+      "latencyMs": 0.4823330000000112
     },
     {
       "id": "speaker-2",
       "group": "speaker",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.47929199999998673
+      "latencyMs": 0.42233300000000895
     },
     {
       "id": "speaker-3",
       "group": "speaker",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.39829199999999787
+      "latencyMs": 0.32870900000000347
     },
     {
       "id": "speaker-4",
       "group": "speaker",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.42525000000000546
+      "latencyMs": 0.3322080000000085
     },
     {
       "id": "speaker-5",
       "group": "speaker",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.3859589999999855
+      "latencyMs": 0.35820799999999053
     },
     {
       "id": "speaker-6",
       "group": "speaker",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.4189169999999933
+      "latencyMs": 0.3326669999999865
     },
     {
       "id": "conflict-1",
       "group": "conflict",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.8120830000000012
+      "latencyMs": 0.7826249999999959
     },
     {
       "id": "conflict-2",
       "group": "conflict",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.5049590000000137
+      "latencyMs": 0.48099999999999454
     },
     {
       "id": "conflict-3",
       "group": "conflict",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.61099999999999
+      "latencyMs": 0.4955829999999821
     },
     {
       "id": "conflict-4",
       "group": "conflict",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.48366699999999696
+      "latencyMs": 0.6120410000000049
     },
     {
       "id": "conflict-5",
       "group": "conflict",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.5515830000000221
+      "latencyMs": 0.7224170000000072
     },
     {
       "id": "scope-1",
       "group": "scope",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 3.9915419999999813
+      "latencyMs": 4.7863749999999925
     },
     {
       "id": "scope-2",
       "group": "scope",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.9117090000000019
+      "latencyMs": 0.8904170000000136
     },
     {
       "id": "scope-3",
       "group": "scope",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.7395839999999794
+      "latencyMs": 0.7587919999999997
     },
     {
       "id": "scope-4",
       "group": "scope",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 0.6847500000000082
+      "latencyMs": 0.7323330000000112
     },
     {
       "id": "scope-5",
       "group": "scope",
       "passed": true,
       "sourceFidelity": true,
-      "latencyMs": 1.1053339999999992
+      "latencyMs": 1.125708000000003
     }
   ]
 }

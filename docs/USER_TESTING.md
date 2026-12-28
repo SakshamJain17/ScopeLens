@@ -22,3 +22,5 @@ Use one row per participant:
 | --- | --- | --- | --- | --- | --- | --- |
 
 Leave results empty until sessions happen. Prioritize fixing repeated confusion before adding features. Independently adjudicate the evaluation fixtures with two reviewers where feasible, recording disagreements and failures rather than changing gold labels to fit output.
+
+The neutral participant handout is `FRESH_USER_TASKS.md`. Include the new source-blind-spot and sender-confirmation tasks. The adjudication tooling and frozen input-only packet are documented in `HOLDOUT_REVIEW.md`; `docs/holdout-status.json` intentionally has zero measured cases until real labels are supplied.

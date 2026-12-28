@@ -17,7 +17,9 @@
     "eval:adaption": "node --env-file-if-exists=.env.local scripts/adaption-eval.mjs",
     "eval:workspace": "SCOPELENS_WRITE_WORKSPACE_EVAL=true vitest run src/lib/domain/evaluation.test.ts",
     "check": "npm run typecheck && npm test && npm run build",
-    "smoke": "node scripts/smoke-http.mjs"
+    "smoke": "node scripts/smoke-http.mjs",
+    "holdout:prepare": "SCOPELENS_HOLDOUT_PREPARE=true vitest run src/lib/domain/holdout.test.ts",
+    "eval:holdout": "SCOPELENS_HOLDOUT_EVAL=true vitest run src/lib/domain/holdout.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.8",

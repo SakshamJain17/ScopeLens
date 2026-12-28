@@ -1,0 +1,10 @@
+{
+  "datasetSha256": "2ff678edd5ac669b89ce53b9f1b211ddf46e536d451f239dcce5e34e4011a0c1",
+  "status": "pending-independent-review",
+  "cases": 20,
+  "measuredCases": 0,
+  "exclusionRecall": null,
+  "tentativeFalseConfirmationRate": null,
+  "sourceSpanFidelity": null,
+  "externalCostUsd": 0
+}

@@ -12,6 +12,7 @@ execFileSync("zip", [
   "scripts",
   "workflows",
   "Dockerfile",
+  "compose.yaml",
   ".dockerignore",
   ".github/workflows",
   "eval",

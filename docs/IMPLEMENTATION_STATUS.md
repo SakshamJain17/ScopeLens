@@ -1,5 +1,13 @@
 # ScopeLens implementation status
 
+## Guided source-review release
+
+Implemented: a single next-action card driven by source coverage, conflicts, pending client answers and evidence review; live inbox counts refresh every 15 seconds and on window focus. Source coverage displays literal passages not fully represented in findings. Backend commands persist context/clarification dispositions, forbid generic rewrites, create Unclear manual findings and block baselines/version changes on uncovered source. Snapshots record review counts.
+
+Conversation imports now preview common WhatsApp/email/labeled boundaries, require explicit role/boundary acknowledgement, preserve raw text and validate exact message ranges. Names alone never establish roles. Client-only source text drives checklist selection; builder suggestions cannot select an unrelated client checklist.
+
+The independent evaluation path has 20 new input-only fictional cases, blank reviewer packets, dataset-bound annotation validation and honest pending/null metrics until human labels are supplied. Fresh-user task sheets and persistent hosting/Compose instructions are prepared. Independent humans and external hosting remain outstanding.
+
 ## Unified workspace release
 
 The full P0/P1/P2 checklist is implemented in source and locally verifiable through `/workspace`. `/processing` redirects to it. The existing homepage, local/Gemini paths, graph, ledger, document import, dictation feature detection, portable backups/answer files and replay remain available. This document distinguishes implementation from external verification.

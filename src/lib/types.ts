@@ -1,3 +1,5 @@
+import type { CoverageReview } from "./domain/coverage";
+import type { SourceImport } from "./domain/thread-import";
 import type { SourceMessage, Conflict, ScopeEntry } from "./domain/contracts";
 import type { AuditItem, AuditQuestion } from "./engine/schema";
 import type { ProjectType } from "./engine/detectType";
@@ -30,6 +32,12 @@ export type Snapshot = {
   reason: string;
   entries?: ScopeEntry[];
   sourceRevision?: number;
+  sourceReview?: {
+    total: number;
+    unreviewed: number;
+    context: number;
+    clarify: number;
+  };
   approvalRecord?: {
     text: string;
     fee: string;
@@ -47,6 +55,8 @@ export type ProjectEvent = {
 export type Draft = {
   version: 1;
   serverRevision?: number;
+  coverageReviews?: CoverageReview[];
+  sourceImport?: SourceImport;
   messages?: SourceMessage[];
   conflicts?: Conflict[];
   reviewedIds?: string[];

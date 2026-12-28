@@ -60,3 +60,13 @@ SQLite is appropriate here for a single persistent backend instance, not ephemer
 ## Verification and remaining external boundaries
 
 Core extraction, source offsets, conflict handling, version retention, client privacy, stale actions, duplicate submissions and exports are tested locally. Optional Gemini/network operations, external hosting, physical-device testing and independent human evaluation are reported separately. No trained graph model, automatic estimates, legal signature, autonomous communication or training pipeline is implied by the word intelligence.
+
+## Reviewed source coverage and conversation capture
+
+`thread-import.ts` produces a local, untrusted boundary preview, leaving unknown roles unassigned. `acceptThread` requires acknowledgement and roles for every body. `sourceImport` preserves the full paste and UTF-16 mappings. The backend checks each mapped body against the raw original before first persistence. Timestamp/sender text is not authenticated. Later appended messages remain separate from the historical initial capture.
+
+`coverage.ts` computes literal clause coverage using verified original-message spans. A short noun match cannot cover the rest of a sentence. Uncovered passages require a backend `coverage` disposition; builder flags create Unclear source-linked findings/questions and do not establish scope. `coverage_reviews` is normalized alongside project JSON. Initial import/generic-save/command boundaries preserve source validity, optimistic concurrency and immutable snapshots. Source changes reset working coverage reviews, while snapshots retain their historical review counts.
+
+`journey.ts` derives one next action. Real pending inbox answers take priority over routine evidence review; owner-only GET returns coverage and the next action, and the UI refreshes inbox counts every 15 seconds/on focus. Unknown decisions may remain unknown in a baseline; unreviewed source/evidence and open conflicts may not be bypassed.
+
+Holdout review is separate from extraction: frozen fictional inputs → two human labelers → adjudication before predictions → dataset-bound local metric report. Missing human labels produce pending status and null metrics. No training or provider call is part of this path.

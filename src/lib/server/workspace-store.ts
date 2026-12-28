@@ -18,6 +18,8 @@ import {
 import { snapshotFor, proposeScope, applyDeltas } from "../domain/scope";
 import { composeBrief } from "../brief";
 import { scopePack } from "../domain/scope-pack";
+import { applyCoverageReviews, sourceCoverage } from "../domain/coverage";
+import { validateSourceImport } from "../domain/thread-import";
 import { reviewAnswer } from "../answer-review";
 export class WorkspaceError extends Error {
   constructor(
@@ -53,6 +55,7 @@ export class WorkspaceStore {
       CREATE TABLE IF NOT EXISTS messages(id TEXT,project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,position INTEGER,data TEXT NOT NULL,PRIMARY KEY(project_id,id));
       CREATE TABLE IF NOT EXISTS requirements(id TEXT,project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,status TEXT,category TEXT,data TEXT NOT NULL,PRIMARY KEY(project_id,id));
       CREATE TABLE IF NOT EXISTS evidence(project_id TEXT,requirement_id TEXT,message_id TEXT,quote TEXT,start INTEGER,end INTEGER,FOREIGN KEY(project_id,requirement_id) REFERENCES requirements(project_id,id) ON DELETE CASCADE);
+      CREATE TABLE IF NOT EXISTS coverage_reviews(project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,segment_id TEXT,data TEXT NOT NULL,PRIMARY KEY(project_id,segment_id));
       CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY,project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,version INTEGER NOT NULL,data TEXT NOT NULL,UNIQUE(project_id,version));
       CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,kind TEXT,data TEXT,created_at TEXT);
       CREATE TABLE IF NOT EXISTS client_links(id TEXT PRIMARY KEY,project_id TEXT REFERENCES projects(id) ON DELETE CASCADE,token_hash TEXT UNIQUE NOT NULL,expires_at INTEGER NOT NULL,revoked INTEGER DEFAULT 0,source_revision INTEGER NOT NULL,questions TEXT NOT NULL);
@@ -118,6 +121,13 @@ export class WorkspaceStore {
       .prepare("DELETE FROM requirements WHERE project_id=?")
       .run(draft.id);
     this.db.prepare("DELETE FROM messages WHERE project_id=?").run(draft.id);
+    this.db
+      .prepare("DELETE FROM coverage_reviews WHERE project_id=?")
+      .run(draft.id);
+    for (const r of draft.coverageReviews || [])
+      this.db
+        .prepare("INSERT INTO coverage_reviews VALUES(?,?,?)")
+        .run(draft.id, r.segmentId, JSON.stringify(r));
     for (const [n, m] of (draft.messages || []).entries())
       this.db
         .prepare("INSERT INTO messages VALUES(?,?,?,?)")
@@ -168,7 +178,17 @@ export class WorkspaceStore {
             "Project limit reached. Export and delete older projects.",
             429,
           );
-        const draft = migrateDraft({ ...parsed, serverRevision: 0 });
+        let draft: Draft;
+        try {
+          draft = migrateDraft({ ...parsed, serverRevision: 0 });
+          if (draft.sourceImport)
+            validateSourceImport(draft.sourceImport, draft.messages!);
+        } catch (e) {
+          throw new WorkspaceError(
+            e instanceof Error ? e.message : "Invalid original source.",
+            400,
+          );
+        }
         // Imported baselines remain supplied historical records; source evidence must still be real.
         for (const snapshot of draft.snapshots) {
           snapshot.id = randomUUID();
@@ -198,6 +218,8 @@ export class WorkspaceStore {
         "approved",
         "messages",
         "conflicts",
+        "coverageReviews",
+        "sourceImport",
       ] as const)
         if (!isDeepStrictEqual(parsed[field] || [], old[field] || []))
           throw new WorkspaceError(
@@ -284,6 +306,8 @@ export class WorkspaceStore {
         draft.approved = {};
         draft.answers = {};
         draft.reviewedIds = [];
+        draft.coverageReviews = [];
+        // The capture remains a historical raw import when source messages are appended.
         draft.brief = composeBrief(
           draft.title,
           draft.analysis,
@@ -314,6 +338,7 @@ export class WorkspaceStore {
         const result = analyzeConversation(draft.messages!, draft.conflicts);
         draft.analysis = result.analysis;
         draft.conflicts = result.conflicts;
+        applyCoverageReviews(draft);
         draft.reviewedIds = [];
         for (const itemId of conflict.itemIds) delete draft.approved[itemId];
         draft.brief = composeBrief(
@@ -322,6 +347,67 @@ export class WorkspaceStore {
           draft.approved,
           draft.notes,
         );
+      } else if (action === "coverage") {
+        if (
+          payload.reviewed !== true ||
+          !["context", "clarify"].includes(String(payload.decision))
+        )
+          throw new WorkspaceError(
+            "Choose a reviewed passage disposition.",
+            400,
+          );
+        const segment = sourceCoverage(draft).find(
+          (s) => s.segmentId === payload.segmentId,
+        );
+        if (!segment || segment.state === "linked")
+          throw new WorkspaceError(
+            "Review an uncovered passage from the current source.",
+            400,
+          );
+        const category = String(payload.category || "other");
+        if (
+          !["deliverable", "constraint", "responsibility", "other"].includes(
+            category,
+          )
+        )
+          throw new WorkspaceError("Invalid passage category.", 400);
+        const manualId = `manual-${segment.segmentId}`;
+        draft.analysis.items = draft.analysis.items.filter(
+          (i) => i.id !== manualId,
+        );
+        draft.analysis.questions = draft.analysis.questions.filter(
+          (q) => q.linkedItemId !== manualId,
+        );
+        delete draft.approved[manualId];
+        delete draft.answers[manualId];
+        draft.reviewedIds = (draft.reviewedIds || []).filter(
+          (v) => v !== manualId,
+        );
+        draft.coverageReviews = [
+          ...(draft.coverageReviews || []).filter(
+            (r) => r.segmentId !== segment.segmentId,
+          ),
+          {
+            segmentId: segment.segmentId,
+            messageId: segment.messageId,
+            start: segment.start,
+            end: segment.end,
+            quote: segment.quote,
+            decision: payload.decision as "context" | "clarify",
+            category: category as
+              "deliverable" | "constraint" | "responsibility" | "other",
+          },
+        ];
+        applyCoverageReviews(draft);
+        draft.brief = composeBrief(
+          draft.title,
+          draft.analysis,
+          draft.approved,
+          draft.notes,
+        );
+        this.db
+          .prepare("UPDATE client_links SET revoked=1 WHERE project_id=?")
+          .run(id);
       } else if (action === "reviewReply") {
         const row = this.db
           .prepare(
@@ -431,6 +517,10 @@ export class WorkspaceStore {
           draft.notes,
         );
       } else if (action === "baseline") {
+        if (sourceCoverage(draft).some((s) => s.state === "unreviewed"))
+          throw new WorkspaceError(
+            "Review uncovered source passages in Conversation before recording a baseline.",
+          );
         if (
           payload.reviewed !== true ||
           draft.analysis.items.some(
@@ -546,6 +636,10 @@ export class WorkspaceStore {
           );
         extra = { proposal };
       } else if (action === "applyProposal") {
+        if (sourceCoverage(draft).some((s) => s.state === "unreviewed"))
+          throw new WorkspaceError(
+            "Review uncovered source passages before applying a version change.",
+          );
         const row = this.db
           .prepare("SELECT * FROM proposals WHERE id=? AND project_id=?")
           .get(String(payload.proposalId), id) as
@@ -690,7 +784,11 @@ export class WorkspaceStore {
         .prepare(
           "SELECT submission_id,question_id,decision FROM reply_reviews WHERE project_id=?",
         )
-        .all(id),
+        .all(id) as {
+        submission_id: string;
+        question_id: string;
+        decision: string;
+      }[],
       submissions: (
         this.db
           .prepare(

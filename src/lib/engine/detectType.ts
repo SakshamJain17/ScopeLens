@@ -89,10 +89,20 @@ export function detectProjectType(text: string): DetectedProject {
   let bestScore = 0;
 
   for (const typeKey of candidates) {
-    const score = countKeywordMatches(
+    let score = countKeywordMatches(
       text,
       CHECKLISTS.projectTypes[typeKey].detectKeywords,
     );
+    // Named website pages are stronger context than incidental nouns such as packaging.
+    // This chooses a checklist; it never confirms a requirement.
+    if (
+      typeKey === "website" &&
+      /\bpages?\b/i.test(text) &&
+      ["Home", "Menu", "Contact", "About", "Services"].filter((name) =>
+        new RegExp(`\\b${name}\\b`, "i").test(text),
+      ).length >= 2
+    )
+      score += 2;
     if (score > bestScore) {
       bestScore = score;
       bestType = typeKey;

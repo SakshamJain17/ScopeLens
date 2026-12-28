@@ -26,10 +26,14 @@ Project storage starts automatically in private `.scopelens/workspace.sqlite`. K
 
 GitHub source updates do not publish the application: `vercel.json` disables automatic Git deployments. The previously published Vercel URL runs an earlier build. **This update has not been deployed.** Shared-state APIs deliberately reject ephemeral Vercel/Lambda storage; browser analysis remains available there. Use an approved persistent backend before an external client handoff. [Hosting and recovery instructions](docs/WORKSPACE_SETUP.md).
 
+## What to do next
+
+The workspace shows one **Your next step** action: capture a real brief, inspect uncovered source passages, resolve conflicts, review pending replies/evidence, then record a baseline. The fictional example is clearly labeled. Client answers remain pending until the builder reviews them; the prompt refreshes when replies arrive.
+
 ## The complete journey
 
-1. **Capture:** paste a brief, import PDF/TXT/MD/EML, or supply labeled messages such as `Client (Maya): ...` and `Freelancer (Alex): ...`. Review document extraction locally. Conversation bodies are limited to 5,000 combined characters and 50 messages.
-2. **Inspect:** use Decision graph and Evidence ledger. Source quotes retain UTF-16 offsets and message attribution. Background context and builder suggestions stay separate from client scope. Confirmed means explicitly stated, not authenticated agreement.
+1. **Capture:** paste a brief or import PDF/TXT/MD/EML. For supported WhatsApp exports, email chains or labeled messages, preview the split and confirm every sender role before local analysis. Unknown names are never automatically treated as client agreement. Complete pasted originals and exact body ranges are retained. Limits: 5,000 combined body characters and 50 messages.
+2. **Inspect:** first check uncovered source passages in Conversation. Mark actual background as context or flag a passage for clarification; flagged passages stay Unclear. Baselines are blocked until these passages are reviewed. Literal coverage is not an accuracy score. Then use Decision graph and Evidence ledger. Source quotes retain UTF-16 offsets and message attribution. Background context and builder suggestions stay separate from client scope. Confirmed means explicitly stated, not authenticated agreement.
 3. **Reconcile:** add a message in Conversation. Supported conflicting budgets, deadlines and inclusion/exclusion decisions appear together. Keep earlier, use later or ask again explicitly. Source changes reset working approvals/review and revoke old question links; earlier baselines remain intact.
 4. **Clarify:** review the top five suggested questions, edit/select them, then create a hosted client link. Open it in another browser: send partial answers or “Not sure yet.” Refresh replies in the builder workspace. Apply or reject each response after review. A response never changes a baseline automatically.
 5. **Review:** mark each evidence item and open decision as reviewed. Unknown decisions may remain unknown. Save explicitly to retain working state.
@@ -62,13 +66,17 @@ SCOPELENS_SMOKE_URL=http://127.0.0.1:3279 npm run smoke
 
 The synthetic HTTP smoke creates and deletes its own test project. It checks local extraction, private saves, question-only links, pending partial responses, reviewed baselines, exact changes, immutable history and link revocation. It makes no model calls. The manual GitHub Actions workflow contains the same principal checks; it is not automatically triggered and has not been run remotely.
 
-See [verification results](docs/VERIFICATION.md), [reviewer guide](docs/REVIEWER_GUIDE.md), [API contract](docs/API.md), [architecture](docs/ARCHITECTURE.md), and [50-case evaluation](docs/workspace-evaluation.json). The fictional scenario labels are authored regression data, not independent human adjudication or measured general model accuracy. User sessions and live model measurements are explicitly pending.
+See [verification results](docs/VERIFICATION.md), [reviewer guide](docs/REVIEWER_GUIDE.md), [API contract](docs/API.md), [architecture](docs/ARCHITECTURE.md), and [50-case evaluation](docs/workspace-evaluation.json). The fictional scenario labels are authored regression data, not independent human adjudication or measured general model accuracy. User sessions and live model measurements are explicitly pending. A separate 20-input holdout and blinded-review tooling are available through `npm run holdout:prepare` and `npm run eval:holdout`; [human annotation is still pending](docs/HOLDOUT_REVIEW.md), and no independent accuracy score is invented.
 
 ## Optional Gemini
 
 Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in `.env.local`; restart the server. Credentials remain server-side. Gemini extraction and image transcription use the existing routes, followed by source verification. Local mode does not call a model. Contact masking is partial; remove unauthorized confidential details yourself. Images are sent unmasked only after explicit action. Browser dictation can use the browser's speech service.
 
 Gemini, n8n and Adaption live operations were not performed during this update. Keep paid-operation gates false. The [optional experiment setup](docs/PROCESSING_SETUP.md) is retained for reference; no training or client-data-upload path is part of the main workflow.
+
+## Judge-accessible hosting
+
+The latest build still needs an approved persistent host. [Review the deployment plan and cost estimate](docs/HOSTING_REVIEW.md). `compose.yaml` prepares local container persistence/health checks, but Docker was unavailable on the implementation machine. Native Node production build/run is verified. No service or deployment is activated by these files.
 
 ## Backend and boundaries
 
@@ -77,7 +85,7 @@ Gemini, n8n and Adaption live operations were not performed during this update. 
 - Private HttpOnly/SameSite owner capability cookie; project isolation and optimistic revisions. This is browser-bound ownership, not email accounts or team authentication. Losing the cookie requires a private backup; do not claim authenticated client identity.
 - Expiring/revocable question links, bounded bodies, duplicate-submission handling, command idempotency, stale-proposal checks and backend-generated baselines.
 - No trained GNN, custom-trained model, legal signature, autonomous email agent, automatic pricing, project marketplace or measured delivery prediction is claimed. Dependencies/impact checks are rule-based planning suggestions.
-- The parser handles explicit role labels and supported English conflict patterns; it does not universally understand email/WhatsApp formats, multilingual semantics or implicit agreement. Fixed page-name decomposition is conservative; unsupported removals require clarification.
+- The import preview recognizes common WhatsApp timestamp exports, From/On-wrote email boundaries and explicit sender labels. Users must check roles and boundaries; unsupported formats can be kept as one original message. Conflict detection remains heuristic English matching, not universal conversation understanding. Fixed page-name decomposition is conservative; unsupported removals require clarification.
 
 ## License
 

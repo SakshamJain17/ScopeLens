@@ -1,3 +1,5 @@
+import { sourceCoverage } from "@/lib/domain/coverage";
+import { nextAction, pendingAnswerCount } from "@/lib/domain/journey";
 import { z } from "zod";
 import { workspaceStore } from "@/lib/server/workspace-store";
 import {
@@ -18,8 +20,15 @@ export async function GET(request: Request, context: Context) {
     const { owner } = ownerSession(request);
     const { id } = await context.params;
     const store = workspaceStore();
+    const project = store.get(id, owner);
+    const inbox = store.inbox(owner, id);
     return Response.json(
-      { project: store.get(id, owner), ...store.inbox(owner, id) },
+      {
+        project,
+        coverage: sourceCoverage(project),
+        nextAction: nextAction(project, pendingAnswerCount(inbox)),
+        ...inbox,
+      },
       { headers: privateHeaders },
     );
   } catch (e) {

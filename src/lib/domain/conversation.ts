@@ -1,4 +1,5 @@
 import type { RawCandidateItem } from "../engine/verify";
+import { applyCoverageReviews } from "./coverage";
 import { compileAnalysis } from "../analyze";
 import type { Analysis, AuditItem, Draft } from "../types";
 import { stableId, type Conflict, type SourceMessage } from "./contracts";
@@ -81,7 +82,13 @@ export function analyzeConversation(
   const original = sourceText(messages);
   if (original.length > 5000)
     throw new Error("Keep the combined conversation within 5,000 characters.");
-  const analysis = compileAnalysis(original);
+  // Builder suggestions may provide context but must not drive client checklists.
+  const clientText = messages
+    .filter((m) => m.role === "client")
+    .map((m) => m.text)
+    .join("\n\n");
+  const analysis = compileAnalysis(clientText);
+  analysis.original = original;
   const sources: AuditItem[] = [];
   let offset = 0;
   for (const message of messages) {
@@ -257,7 +264,7 @@ export function migrateDraft(draft: Draft): Draft {
     Object.fromEntries(
       Object.entries(record).map(([id, v]) => [idMap.get(id) || id, v]),
     );
-  return {
+  const migrated: Draft = {
     ...draft,
     original: result.analysis.original,
     messages,
@@ -268,4 +275,6 @@ export function migrateDraft(draft: Draft): Draft {
     notes: remap(draft.notes),
     reviewedIds: draft.reviewedIds || [],
   };
+  applyCoverageReviews(migrated);
+  return migrated;
 }

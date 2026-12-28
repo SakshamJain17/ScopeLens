@@ -18,7 +18,7 @@ export function scopePack(draft: Draft, internal = false) {
     draft.snapshots.length > 1
       ? versionDiff(draft.snapshots.at(-2)!, baseline!)
       : [];
-  return `# ${draft.title}\n\nSCOPELENS · SCOPE PACK\n${baseline?.label || "Working draft — no baseline"}\nBuilder-reviewed record; not an authenticated client signature.\n\n## Included scope\n${list("deliverable")}\n\n## Exclusions\n${list("exclusion")}\n\n## Constraints\n${list("constraint")}\n\n## Responsibilities\n${list("responsibility")}\n\n## Unresolved decisions\n${questions.map((q) => `- ${q.question}`).join("\n") || "None identified; review for omissions."}\n\n## Acceptance criteria\n${
+  return `# ${draft.title}\n\nSCOPELENS · SCOPE PACK\n${baseline?.label || "Working draft — no baseline"}\nBuilder-reviewed record; not an authenticated client signature.${baseline?.sourceReview ? `\n\n## Source review\n${baseline.sourceReview.total} source passages checked: ${baseline.sourceReview.unreviewed} awaiting review, ${baseline.sourceReview.context} marked as background, ${baseline.sourceReview.clarify} flagged for clarification. Literal coverage is not proof of extraction completeness.` : ""}\n\n## Included scope\n${list("deliverable")}\n\n## Exclusions\n${list("exclusion")}\n\n## Constraints\n${list("constraint")}\n\n## Responsibilities\n${list("responsibility")}\n\n## Unresolved decisions\n${questions.map((q) => `- ${q.question}`).join("\n") || "None identified; review for omissions."}\n\n## Acceptance criteria\n${
     Object.entries(draft.approved)
       .filter(([id]) => /acceptance/.test(id))
       .map(([, answer]) => answer)

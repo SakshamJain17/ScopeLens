@@ -4,6 +4,7 @@ import {
   ScopeEntrySchema,
 } from "./domain/contracts";
 import { z } from "zod";
+import { SourceImportSchema } from "./domain/thread-import";
 import { AuditItemSchema, AuditQuestionSchema } from "./engine/schema";
 import type { Draft } from "./types";
 const key = "bytecoders.scopelens.projects.v1";
@@ -11,6 +12,23 @@ const Strings = z.record(z.string(), z.string());
 export const DraftSchema = z.object({
   version: z.literal(1),
   serverRevision: z.number().int().nonnegative().optional(),
+  sourceImport: SourceImportSchema.optional(),
+  coverageReviews: z
+    .array(
+      z.object({
+        segmentId: z.string(),
+        messageId: z.string(),
+        start: z.number().int().nonnegative(),
+        end: z.number().int().positive(),
+        quote: z.string().min(1).max(5000),
+        decision: z.enum(["context", "clarify"]),
+        category: z
+          .enum(["deliverable", "constraint", "responsibility", "other"])
+          .optional(),
+      }),
+    )
+    .max(500)
+    .optional(),
   messages: z.array(MessageSchema).max(50).optional(),
   conflicts: z.array(ConflictSchema).max(100).optional(),
   reviewedIds: z.array(z.string()).max(500).optional(),
@@ -52,6 +70,14 @@ export const DraftSchema = z.object({
         reason: z.string(),
         entries: z.array(ScopeEntrySchema).max(500).optional(),
         sourceRevision: z.number().int().optional(),
+        sourceReview: z
+          .object({
+            total: z.number().int().nonnegative(),
+            unreviewed: z.number().int().nonnegative(),
+            context: z.number().int().nonnegative(),
+            clarify: z.number().int().nonnegative(),
+          })
+          .optional(),
         approvalRecord: z
           .object({
             text: z.string(),

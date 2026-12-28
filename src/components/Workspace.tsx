@@ -48,6 +48,12 @@ import { Badge, Brand, copyText, Modal } from "./UI";
 import DecisionGraph from "./DecisionGraph";
 import Inspector from "./Inspector";
 import Intake from "./Intake";
+import type { CaptureSource } from "./ConversationImport";
+import NextAction from "./NextAction";
+import { pendingAnswerCount } from "@/lib/domain/journey";
+import SourceCoverage from "./SourceCoverage";
+import { sourceCoverage } from "@/lib/domain/coverage";
+import { analyzeConversation, sourceText } from "@/lib/domain/conversation";
 import ClientForm from "./ClientForm";
 import AnswerReview from "./AnswerReview";
 import { playEntrySound } from "@/lib/entry-sound";
@@ -131,6 +137,7 @@ export default function Workspace() {
   const [draft, setDraft] = useState<Draft>(() =>
     makeProject(samples[0].title, samples[0].text, "demo-lumina"),
   );
+  const [pendingReplies, setPendingReplies] = useState(0);
   const [stage, setStage] = useState<Stage>("graph");
   const [page, setPage] = useState<Page>("workspace");
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -209,6 +216,26 @@ export default function Workspace() {
       .catch(() => setConfigured(false));
   }, []);
   useEffect(() => {
+    let active = true;
+    setPendingReplies(0);
+    if (!draft.serverRevision) return;
+    const refresh = () => {
+      void workspaceRequest(`/${draft.id}`)
+        .then((inbox) => {
+          if (active) setPendingReplies(pendingAnswerCount(inbox));
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [draft.id, draft.serverRevision]);
+  useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 5000);
     return () => clearTimeout(timer);
@@ -245,6 +272,9 @@ export default function Workspace() {
     draft.approved,
     draft.notes,
   );
+  const coveragePending = sourceCoverage(draft).filter(
+    (s) => s.state === "unreviewed",
+  ).length;
   const baseline = draft.snapshots.at(-1);
   const activeSnapshot =
     baselineIndex >= 0 ? draft.snapshots[baselineIndex] : undefined;
@@ -362,6 +392,7 @@ export default function Workspace() {
     title: string,
     original: string,
     mode: "local" | "gemini",
+    capture?: CaptureSource,
   ) => {
     if (busy) return;
     if (original.trim().length < 3 || original.length > 5000) {
@@ -405,6 +436,14 @@ export default function Workspace() {
         analysis = compileAnalysis(original, candidates);
       } else analysis = compileAnalysis(original);
       const project = makeProject(title, original);
+      if (capture) {
+        const conversation = analyzeConversation(capture.messages);
+        project.messages = capture.messages;
+        project.sourceImport = capture.sourceImport;
+        project.original = sourceText(capture.messages);
+        project.analysis = conversation.analysis;
+        project.conflicts = conversation.conflicts;
+      }
       project.analysis = mode === "gemini" ? analysis : project.analysis;
       project.brief = composeBrief(title, project.analysis, {}, {});
       project.events[0].detail = `${analysis.mode === "gemini" ? "Gemini candidates checked by local quote and ambiguity verifiers" : "Deterministic local analysis"}. ${analysis.rejected} unsupported candidate(s) rejected.`;
@@ -415,7 +454,7 @@ export default function Workspace() {
       setDirty(true);
       setDialog(null);
       setPage("workspace");
-      setStage("graph");
+      setStage("conversation");
       setExcluded([]);
       setChanges([]);
       setFollowup("");
@@ -723,6 +762,17 @@ export default function Workspace() {
                   </button>
                 </div>
               </section>
+              <NextAction
+                draft={draft}
+                pendingReplies={pendingReplies}
+                busy={busy}
+                onCapture={() => openIntake()}
+                onNavigate={(next) => {
+                  setStage(next);
+                  setFilter("All");
+                  setSearch("");
+                }}
+              />
               <div className="stats-grid">
                 {(["Confirmed", "Unclear", "Missing"] as const).map(
                   (status) => (
@@ -773,7 +823,10 @@ export default function Workspace() {
               </div>
 
               {stage === "conversation" && (
-                <ConversationPanel draft={draft} act={act} busy={busy} />
+                <>
+                  <SourceCoverage draft={draft} act={act} busy={busy} />
+                  <ConversationPanel draft={draft} act={act} busy={busy} />
+                </>
               )}
               {stage === "graph" && (
                 <>
@@ -1072,6 +1125,7 @@ export default function Workspace() {
                 <>
                   <HostedClarification
                     draft={draft}
+                    onPendingChange={setPendingReplies}
                     questionIds={selectedQuestions.map((q) => q.id)}
                     act={act}
                     busy={busy}
@@ -1660,16 +1714,23 @@ export default function Workspace() {
                                 setSaved(next);
                                 setPendingDelete("");
                                 if (draft.id === p.id) {
-                                  const fresh = makeProject("New project", "Paste a client brief to begin.");
+                                  const fresh = makeProject(
+                                    "New project",
+                                    "Paste a client brief to begin.",
+                                  );
                                   setDraft(fresh);
                                   setDirty(false);
-                                  sessionStorage.removeItem("scopelens.lastProject");
+                                  sessionStorage.removeItem(
+                                    "scopelens.lastProject",
+                                  );
                                 }
                                 notify(
                                   "Saved project deleted; hosted links revoked.",
                                 );
                               } catch {
-                                notify("Could not delete the project. Reload its saved version and try again.");
+                                notify(
+                                  "Could not delete the project. Reload its saved version and try again.",
+                                );
                               }
                             }}
                           >
@@ -1996,6 +2057,21 @@ export default function Workspace() {
           >
             Review evidence ledger
           </button>
+          {coveragePending > 0 && (
+            <p className="notice">
+              Review {coveragePending} uncovered source passage(s) in
+              Conversation first.{" "}
+              <button
+                className="text-button"
+                onClick={() => {
+                  setDialog(null);
+                  setStage("conversation");
+                }}
+              >
+                Review source coverage
+              </button>
+            </p>
+          )}
           <div className="baseline-summary">
             <span>
               <b>{counts.Confirmed}</b> stated / reviewed
@@ -2032,6 +2108,7 @@ export default function Workspace() {
             disabled={
               !baselineCheck ||
               busy ||
+              coveragePending > 0 ||
               draft.analysis.items.some(
                 (i) => !(draft.reviewedIds || []).includes(i.id),
               )

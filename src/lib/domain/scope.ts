@@ -1,4 +1,5 @@
 import type { AuditItem, Draft, Snapshot } from "../types";
+import { sourceCoverage } from "./coverage";
 import { currentItems } from "../brief";
 import { isExplicitExclusion } from "../engine/exclusions";
 import { compileAnalysis } from "../analyze";
@@ -315,5 +316,14 @@ export function snapshotFor(
     reason,
     entries,
     sourceRevision: draft.serverRevision,
+    sourceReview: {
+      total: sourceCoverage(draft).length,
+      unreviewed: sourceCoverage(draft).filter((s) => s.state === "unreviewed")
+        .length,
+      context: sourceCoverage(draft).filter((s) => s.state === "context")
+        .length,
+      clarify: sourceCoverage(draft).filter((s) => s.state === "clarify")
+        .length,
+    },
   };
 }

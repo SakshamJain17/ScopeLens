@@ -2,6 +2,20 @@
 
 No source repository's test counts, user research or benchmark results are inherited as ScopeLens evidence.
 
+## Guided source review and conversation capture — 28 December 2026
+
+- `npm run check`: typecheck, **144 tests passed / one paid live-evaluation test intentionally skipped**, production build passed. Fifteen test files were discovered, fourteen passed and one was skipped. Existing local/provider/optional-job regressions remain included.
+- `npm run eval:workspace`: 50/50 authored fictional scenarios passed; these remain development regressions, not an independent accuracy estimate.
+- `npm run holdout:prepare` and `npm run eval:holdout`: passed. Twenty new input-only fictional cases and a blinded packet were prepared. `holdout-status.json` explicitly reports pending independent review, zero measured cases and null metrics. No human annotation or session result is fabricated.
+- Expanded localhost production HTTP smoke: original extraction/client/baseline/change/revocation journey passed, followed by an uncovered passage, backend baseline rejection, an Unclear source-linked clarification, reviewed coverage counts and unchanged historical baseline. No external provider calls. Synthetic test project deleted afterward.
+- Actual Chromium UI: fresh next-step prompt → WhatsApp import → analysis blocked with unassigned roles → explicitly assign client/builder roles and acknowledge boundaries → inspect uncovered packaging passage → flag as possible deliverable → verify Unclear finding → individually review findings → save reviewed v1. A reload restored the raw-source project, manual finding and baseline.
+- Firefox 162 was installed locally through the Playwright browser installer. A separate Firefox client session opened the Chromium builder's question-only link, submitted a concrete deadline and an undecided reply; Chromium received them as pending, explicitly applied the deadline, and acknowledged the uncertain reply without confirming it. After reload, the next-step card directed the builder to pending responses. This establishes a local cross-engine handoff, not a remote multi-device deployment.
+- A separate Firefox builder session created a fresh café brief. Its five visible questions contained no unrelated logo question after the checklist-selection fix. Builder suggestions no longer drive client project-type/checklist selection; related domain regressions pass.
+- Mobile Chromium 390×844: viewport width = document width = 390 px. Desktop/mobile screenshots visually inspected. Checked Chromium and Firefox error/warning consoles: zero recorded messages. Artifacts: `output/playwright/guided-desktop.png`, `guided-mobile.png`, `guided-questions.png`, intentionally excluded from Git/source ZIP.
+- Functional tests include original CRLF/body-range preservation, common WhatsApp/email parsing, role acknowledgement, empty/oversized import rejection, forged source/review rejection, partial-quote coverage, immutable historical review counts, protected generic saves and actual pending-answer prioritization. Literal coverage is not proof that semantic extraction is complete.
+
+No paid hosting, service activation, provider inference, training, tunnel or deployment occurred. Docker/Compose is prepared but not run because Docker is unavailable on this machine. Native Node production run is verified. Real 5–8 unfamiliar-user sessions, two independent holdout reviewers and an approved persistent public deployment remain pending; see `FRESH_USER_TASKS.md`, `HOLDOUT_REVIEW.md` and `HOSTING_REVIEW.md`.
+
 ## Source hygiene and extraction hardening — 28 December 2026
 
 - `npm test`: **131 passed, one paid live-evaluation test intentionally skipped**. Added three regressions for short feature quotes hiding a postfix exclusion or an open question, and one invariant test iterating 28 Unicode/whitespace combinations. These are authored tests, not independent model accuracy.

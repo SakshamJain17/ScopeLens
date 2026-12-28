@@ -13,7 +13,8 @@ The prior Vercel deployment has not been updated by this work. Use a native loca
 3. `npm run eval:workspace`
 4. `npm run build` and `npm run typecheck`
 5. `npm start` in one terminal, then `npm run smoke` in another.
-6. In separate builder/client browser sessions, exercise partial replies, an undecided answer, explicit apply/reject, reload, a reviewed baseline, exact partial removal, exclusion reversal and the version comparison/export.
+6. Before baseline, inspect uncovered passages, flag a missed candidate and confirm it remains Unclear; verify the backend gate. Import a WhatsApp/email fixture and explicitly assign roles.
+7. In separate builder/client browser sessions, exercise partial replies, an undecided answer, explicit apply/reject, reload, a reviewed baseline, exact partial removal, exclusion reversal and the version comparison/export.
 
 The smoke script is localhost-only and makes no provider calls. Tests use isolated temporary/in-memory databases. Paid live evaluation remains deliberately skipped unless separately authorized/configured. The GitHub Actions workflow is manual only; it has not been launched remotely.
 
@@ -26,7 +27,7 @@ The smoke script is localhost-only and makes no provider calls. Tests use isolat
 | Named improvement 1 | Expiring question-only links, partial pending replies and explicit apply/reject | `HostedClarification.tsx`, `HostedClientForm.tsx`, store/API tests |
 | Named improvement 2 | Message-level roles/spans, duplicate handling and explicit conflict resolution | `conversation.ts`, `domain.test.ts`, labeled scenario evaluation |
 | Named improvement 3 | Stable scope entries, exact partial removals, exclusion reversals and revision-bound approval | `scope.ts`, `ScopeVersionPanel.tsx`, immutable baseline tests |
-| Usability / real-world fit | Five suggested questions, guided progress, separate simple client view, recovery messages and exports | Browser checks; independent user sessions remain pending |
+| Usability / real-world fit | One next action, source coverage, sender-confirmation preview, five suggested questions and a simple client view | `coverage-import.test.ts`, guided browser checks; independent user sessions remain pending |
 | Documentation / roadmap | README, architecture, API, setup, reviewer guide, acceptance/limitation matrix and user-study protocol | Fresh-machine instructions; no fabricated interviews or benchmark claims |
 
 The evaluation file contains 50 fictional labeled scenarios with an explicit authoring disclosure. Passing every scenario is not a claim of universal accuracy, independent human adjudication or superiority over a competitor's different dataset. Read individual cases and limitations before drawing conclusions.
@@ -45,3 +46,7 @@ Check that the builder suggestion is not included, login stays uncertain, exclus
 ## What this release does not prove
 
 It does not establish actual client identity, legal signature validity, production multi-tenant account security, independently measured multilingual/model accuracy or real delivery-cost prediction. No paid provider/service/workflow was activated and no new deployment was made. Hosting, independent users and live providers need their own evidence. Existing code/ideas and AI assistance remain disclosed in THIRD_PARTY_NOTICES.md and source manifests.
+
+## Independent checks prepared for humans
+
+Use `docs/FRESH_USER_TASKS.md` without giving participants a walkthrough. The new 20-case input-only holdout is separate from development regressions: `npm run holdout:prepare` creates a blinded packet; `npm run eval:holdout` reports pending status without human annotations. See `HOLDOUT_REVIEW.md`. Neither authored fixtures nor browser automation count as independent human research.
