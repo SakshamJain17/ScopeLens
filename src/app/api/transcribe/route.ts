@@ -51,7 +51,6 @@ export async function POST(request: Request) {
           .max(5_600_000)
           .regex(/^[A-Za-z0-9+/=\r\n]+$/),
         mimeType: z.enum(["image/png", "image/jpeg", "image/webp"]),
-        apiKey: z.string().max(256).optional(),
       })
       .safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8")));
     if (!body.success)
@@ -74,12 +73,12 @@ export async function POST(request: Request) {
         { error: "The file contents do not match a supported image." },
         { status: 400, headers },
       );
-    const key = body.data.apiKey?.trim() || process.env.GEMINI_API_KEY;
+    const key = process.env.GEMINI_API_KEY?.trim();
     if (!key)
       return Response.json(
         {
           error:
-            "Screenshot transcription needs a Gemini key. Add one in Settings or use text import.",
+            "Screenshot transcription is not enabled on this deployment. Paste text or import a document.",
         },
         { status: 503, headers },
       );

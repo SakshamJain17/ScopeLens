@@ -828,3 +828,25 @@ input[type="checkbox"] {
 .export-options button > .lucide-download {
   display: none;
 }
+.demo-explanation {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: -12px 0 22px;
+  max-width: 760px;
+}
+.team-switch {
+  cursor: default;
+}
+.engine-status {
+  cursor: default;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mode-picker label:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

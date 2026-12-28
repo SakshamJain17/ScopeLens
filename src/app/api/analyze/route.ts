@@ -31,7 +31,7 @@ const Extraction = z.object({ candidates: z.array(Candidate).max(40) });
 export async function GET() {
   return Response.json(
     {
-      configured: Boolean(process.env.GEMINI_API_KEY),
+      configured: Boolean(process.env.GEMINI_API_KEY?.trim()),
       model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
     },
     { headers },
@@ -79,7 +79,6 @@ export async function POST(request: Request) {
     const body = z
       .object({
         text: z.string().min(3).max(5000),
-        apiKey: z.string().max(256).optional(),
         mode: z.enum(["local", "gemini"]).default("gemini"),
       })
       .safeParse(JSON.parse(Buffer.concat(chunks).toString("utf8")));
@@ -94,12 +93,12 @@ export async function POST(request: Request) {
         { headers },
       );
     }
-    const key = body.data.apiKey?.trim() || process.env.GEMINI_API_KEY;
+    const key = process.env.GEMINI_API_KEY?.trim();
     if (!key)
       return Response.json(
         {
           error:
-            "Gemini is not configured. Add a key in Settings or use the local scanner.",
+            "Gemini is not enabled on this deployment. Use the local scanner.",
         },
         { status: 503, headers },
       );

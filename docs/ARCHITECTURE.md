@@ -38,7 +38,7 @@ Client question links encode only selected questions and project ID/title in a U
 
 ## Server boundaries
 
-`GET /api/analyze` returns provider configuration presence and model name, never the key. `POST /api/analyze` accepts masked text and an optional session key, caps the request to 32 KiB and the text to 5,000 characters, applies instance-local rate limiting, and uses a 30-second provider timeout. Provider errors are sanitized. `/api/transcribe` verifies supported image signatures and applies image/body limits; images are explicitly sent unmasked.
+`GET /api/analyze` returns provider configuration presence and model name, never the key. `POST /api/analyze` accepts masked text, uses the server environment for provider credentials, caps the request to 32 KiB and the text to 5,000 characters, applies instance-local rate limiting, and uses a 30-second provider timeout. Provider errors are sanitized. `/api/transcribe` verifies supported image signatures and applies image/body limits; images are explicitly sent unmasked.
 
 Both provider routes are stateless at application level and use no-store responses. Cloud-provider processing policies remain external. Same-origin checks protect normal browser use; this is not a substitute for authenticated service quotas. In-memory rate limiting is per process and not distributed.
 

@@ -31,7 +31,7 @@ type Recognition = {
 export default function Intake({
   onAnalyze,
   busy,
-  apiKey,
+  providerConfigured,
   initialText = "",
   initialTitle = "",
   initialMode = "local",
@@ -39,7 +39,7 @@ export default function Intake({
 }: {
   onAnalyze: (title: string, text: string, mode: "local" | "gemini") => void;
   busy: boolean;
-  apiKey: string;
+  providerConfigured: boolean;
   initialText?: string;
   initialTitle?: string;
   initialMode?: "local" | "gemini";
@@ -72,6 +72,12 @@ export default function Intake({
   };
   const transcribe = async () => {
     if (!image) return;
+    if (!providerConfigured) {
+      setFileError(
+        "Screenshot transcription is not enabled on this deployment. Paste text or import a document instead.",
+      );
+      return;
+    }
     setWorking("Transcribing with Gemini…");
     setFileError("");
     try {
@@ -89,7 +95,6 @@ export default function Intake({
         body: JSON.stringify({
           data,
           mimeType: image.type,
-          apiKey: apiKey || undefined,
         }),
       });
       const result = await response.json();
@@ -165,7 +170,7 @@ export default function Intake({
         id="project-name"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="e.g. Lumina Studio website"
+        placeholder="e.g. Café website"
         maxLength={160}
       />
       <div className="field-heading">
@@ -217,7 +222,12 @@ export default function Intake({
           type="button"
           className="tool-button"
           onClick={() => imageRef.current?.click()}
-          disabled={!!working}
+          disabled={!!working || !providerConfigured}
+          title={
+            providerConfigured
+              ? "Transcribe a screenshot"
+              : "Screenshot transcription is not enabled on this deployment"
+          }
         >
           <ImagePlus size={14} /> Screenshot
         </button>
@@ -305,11 +315,16 @@ export default function Intake({
             type="radio"
             name="analysis-mode"
             checked={mode === "gemini"}
+            disabled={!providerConfigured}
             onChange={() => setMode("gemini")}
           />
           <span>
             <b>Gemini + verification</b>
-            <small>Richer extraction. Requires a configured key.</small>
+            <small>
+              {providerConfigured
+                ? "Richer extraction, verified against your request."
+                : "Not enabled on this deployment. Local analysis is available."}
+            </small>
           </span>
         </label>
       </div>

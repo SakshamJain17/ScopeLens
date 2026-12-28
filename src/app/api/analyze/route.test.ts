@@ -34,7 +34,7 @@ describe("analysis API contract", () => {
       request({ text: "Build a website.", mode: "gemini" }),
     );
     expect(response.status).toBe(503);
-    expect((await response.json()).error).toContain("Settings");
+    expect((await response.json()).error).toContain("local scanner");
   });
   it("rejects invalid inputs before invoking any provider", async () => {
     expect((await POST(request({ text: "a", mode: "local" }))).status).toBe(

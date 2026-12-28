@@ -6,6 +6,8 @@
 - [x] Interactive magnifying-glass landing page and direct Enter Dashboard action.
 - [x] One brief, non-musical shutter sound on entry, with a sound toggle. Audio is unlocked by the entry click and played when the workspace mounts. Browser restrictions can silence it without blocking entry.
 - [x] Black-and-white dashboard with text-first actions and no decorative action arrows.
+- [x] Simplified navigation without Settings or visible Source & credits links; server-only Gemini configuration.
+- [x] Lumina Studio explicitly explained as a fictional example project.
 - [x] Key-free local request analysis with confirmed, unclear and missing decisions.
 - [x] Exact source quotations, character offsets and evidence inspection.
 - [x] Interactive evidence/decision graph and ledger filters.

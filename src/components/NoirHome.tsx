@@ -151,9 +151,6 @@ export default function NoirHome() {
           <span>01</span> Read the request <i /> <span>02</span> Resolve the
           gaps <i /> <span>03</span> Review the brief
         </p>
-        <a href="/source.zip" download>
-          Source & credits
-        </a>
       </footer>
     </main>
   );

@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity,
   Archive,
   ArrowDownToLine,
   ArrowRight,
@@ -30,9 +29,7 @@ import {
   RotateCcw,
   Save,
   Search,
-  Settings,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Upload,
   X,
@@ -75,7 +72,7 @@ const tabs: { id: Stage; label: string; icon: typeof GitBranch }[] = [
   { id: "scope", label: "Scope guard", icon: ShieldCheck },
   { id: "replay", label: "Replay", icon: History },
 ];
-type Page = "workspace" | "saved" | "examples" | "settings";
+type Page = "workspace" | "saved" | "examples";
 type Dialog = "intake" | "export" | "share" | "help" | "baseline" | null;
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleString(undefined, {
@@ -139,10 +136,7 @@ export default function Workspace() {
   const [toast, setToast] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sessionKey, setSessionKey] = useState("");
   const [configured, setConfigured] = useState(false);
-  const [model, setModel] = useState("gemini-2.5-flash");
-  const [defaultMode, setDefaultMode] = useState<"local" | "gemini">("local");
   const [questionSet, setQuestionSet] = useState<QuestionSet | null>(null);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [allQuestions, setAllQuestions] = useState(false);
@@ -182,7 +176,6 @@ export default function Workspace() {
       .then((r) => r.json())
       .then((r) => {
         setConfigured(r.configured);
-        setModel(r.model);
       })
       .catch(() => setConfigured(false));
   }, []);
@@ -310,7 +303,6 @@ export default function Workspace() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text: masked.masked,
-            apiKey: sessionKey || undefined,
           }),
         });
         const result = await response.json();
@@ -602,19 +594,13 @@ export default function Workspace() {
         >
           <Brand />
         </button>
-        <button
-          className="team-switch"
-          onClick={() => {
-            setPage("settings");
-          }}
-        >
+        <div className="team-switch">
           <span className="team-avatar">BC</span>
           <span>
             <b>ByteCoders</b>
             <small>Project workspace</small>
           </span>
-          <ChevronDown size={13} />
-        </button>
+        </div>
         <div className="sidebar-label">WORKSPACE</div>
         <nav aria-label="Main navigation">
           {(
@@ -626,7 +612,6 @@ export default function Workspace() {
               },
               { id: "saved", label: "Saved projects", icon: Archive },
               { id: "examples", label: "Example library", icon: BookOpen },
-              { id: "settings", label: "Settings", icon: Settings },
             ] as const
           ).map((link) => (
             <button
@@ -648,7 +633,9 @@ export default function Workspace() {
           ))}
         </nav>
         <div className="sidebar-project">
-          <div className="sidebar-label">CURRENT PROJECT</div>
+          <div className="sidebar-label">
+            {draft.id === "demo-lumina" ? "EXAMPLE PROJECT" : "CURRENT PROJECT"}
+          </div>
           <button onClick={() => setPage("workspace")}>
             <span className="project-dot" />
             <span>{draft.title}</span>
@@ -675,11 +662,6 @@ export default function Workspace() {
             Help & product guide
             <ArrowUpRight size={12} />
           </button>
-          <a href="/source.zip" className="source-link" download>
-            <GitBranch size={13} />
-            Source & credits
-            <ArrowDownToLine size={12} />
-          </a>
           <span className="sidebar-version">SCOPELENS / BY BYTECODERS</span>
         </div>
       </aside>
@@ -693,21 +675,19 @@ export default function Workspace() {
                 ? draft.title
                 : page === "saved"
                   ? "Saved projects"
-                  : page === "examples"
-                    ? "Example library"
-                    : "Settings"}
+                  : "Example library"}
             </b>
           </div>
           <div className="topbar-actions">
-            <button
+            <span
               className="engine-status"
-              onClick={() => setPage("settings")}
+              aria-label="Current analysis engine"
             >
               <i />
               {draft.analysis.mode === "gemini"
                 ? "GEMINI + VERIFICATION"
                 : "LOCAL SCANNER ACTIVE"}
-            </button>
+            </span>
             <button
               className="icon-button help-button"
               onClick={() => setDialog("help")}
@@ -715,13 +695,9 @@ export default function Workspace() {
             >
               <CircleHelp size={18} />
             </button>
-            <button
-              className="avatar"
-              onClick={() => setPage("settings")}
-              aria-label="ByteCoders workspace settings"
-            >
+            <span className="avatar" aria-label="ByteCoders team">
               BC
-            </button>
+            </span>
           </div>
         </header>
         <main id="main-content" className="content">
@@ -761,6 +737,13 @@ export default function Workspace() {
                   </button>
                 </div>
               </section>
+              {draft.id === "demo-lumina" && (
+                <p className="demo-explanation">
+                  Lumina is a fictional interior design studio. This sample
+                  website request demonstrates ScopeLens. Select New project to
+                  use your own client’s request.
+                </p>
+              )}
               <div className="stats-grid">
                 {(["Confirmed", "Unclear", "Missing"] as const).map(
                   (status) => (
@@ -1974,189 +1957,6 @@ export default function Workspace() {
             </>
           )}
 
-          {page === "settings" && (
-            <>
-              <section className="page-heading">
-                <div>
-                  <span className="eyebrow">
-                    Your workspace, your boundaries
-                  </span>
-                  <h1>
-                    A little configuration<span className="heading-dot">.</span>
-                  </h1>
-                  <p>
-                    Choose how your request is analyzed and where your data
-                    goes.
-                  </p>
-                </div>
-              </section>
-              <div className="settings-grid">
-                <section className="panel settings-card">
-                  <span className="eyebrow">
-                    <Sparkles size={14} />
-                    Analysis engine
-                  </span>
-                  <h2>Gemini, with guardrails.</h2>
-                  <p className="muted">
-                    The local scanner always works without a key. Gemini adds
-                    semantic extraction; code checks quotes and ambiguity before
-                    the results reach your brief.
-                  </p>
-                  <div className="config-status">
-                    <span
-                      className={`status-circle ${configured || sessionKey ? "on" : ""}`}
-                    />
-                    <span>
-                      {configured
-                        ? "Server key configured"
-                        : sessionKey
-                          ? "Session key supplied · not validated"
-                          : "No Gemini key configured"}
-                    </span>
-                    <span className="meta">{model}</span>
-                  </div>
-                  <label htmlFor="gemini-key">
-                    Session API key <span className="muted">· optional</span>
-                  </label>
-                  <input
-                    id="gemini-key"
-                    type="password"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={sessionKey}
-                    onChange={(e) => setSessionKey(e.target.value)}
-                    placeholder="Paste your Gemini API key"
-                    maxLength={256}
-                  />
-                  <p className="fine-print">
-                    Kept in memory for this tab only and sent to this app’s
-                    server for Gemini requests. Never saved in project backups
-                    or browser storage. For hosting, set GEMINI_API_KEY in the
-                    server environment.
-                  </p>
-                  <div className="button-row">
-                    <button
-                      className="button secondary small"
-                      onClick={() => {
-                        setSessionKey("");
-                        notify("Session key cleared from app memory.");
-                      }}
-                    >
-                      Clear session key
-                    </button>
-                    <button
-                      className="text-button"
-                      onClick={async () => {
-                        try {
-                          const r = await (await fetch("/api/analyze")).json();
-                          setConfigured(r.configured);
-                          setModel(r.model);
-                          notify(
-                            r.configured
-                              ? "Server key is configured. Run an analysis to verify provider access."
-                              : "No server key configured. You can use a session key or the local scanner.",
-                          );
-                        } catch {
-                          notify("Could not reach the local API.");
-                        }
-                      }}
-                    >
-                      Refresh configuration
-                      <RotateCcw size={12} />
-                    </button>
-                  </div>
-                  <label htmlFor="default-engine">
-                    Default engine for new requests
-                  </label>
-                  <select
-                    id="default-engine"
-                    value={defaultMode}
-                    onChange={(e) =>
-                      setDefaultMode(e.target.value as "local" | "gemini")
-                    }
-                  >
-                    <option value="local">Local deterministic scanner</option>
-                    <option value="gemini">
-                      Gemini + deterministic verification
-                    </option>
-                  </select>
-                </section>
-                <section className="panel settings-card">
-                  <span className="eyebrow">
-                    <ShieldCheck size={14} />
-                    Privacy & storage
-                  </span>
-                  <h2>Clear data boundaries.</h2>
-                  <ul className="privacy-list">
-                    <li>
-                      <b>Local analysis</b>
-                      <p>Request text is processed in this browser.</p>
-                    </li>
-                    <li>
-                      <b>Gemini analysis</b>
-                      <p>
-                        Common emails, URLs and phone numbers are masked in the
-                        browser. Masking is incomplete: remove other sensitive
-                        details yourself.
-                      </p>
-                    </li>
-                    <li>
-                      <b>Document & image import</b>
-                      <p>
-                        PDF and text extraction happen locally. Screenshot
-                        transcription sends the entire image to Gemini after
-                        your explicit action.
-                      </p>
-                    </li>
-                    <li>
-                      <b>Saved work</b>
-                      <p>
-                        Projects stay in browser localStorage when you choose
-                        Save. Backups and question links are readable,
-                        unencrypted data.
-                      </p>
-                    </li>
-                    <li>
-                      <b>Human review</b>
-                      <p>
-                        Source quotes can be genuine while their interpretation
-                        is wrong. Review outputs. Recorded client approval is
-                        not an authenticated signature.
-                      </p>
-                    </li>
-                  </ul>
-                  <button className="button secondary" onClick={backup}>
-                    <Download size={14} />
-                    Download current project backup
-                  </button>
-                </section>
-                <section className="panel settings-card about-card">
-                  <span className="eyebrow">
-                    <GitBranch size={14} />
-                    About ScopeLens
-                  </span>
-                  <h2>Built by ByteCoders.</h2>
-                  <p>
-                    ScopeLens combines source-linked review, dependency
-                    guidance, client clarification, editable briefs and
-                    versioned change review. Selected code and design ideas come
-                    from the nine repositories supplied for this project.
-                  </p>
-                  <p>
-                    Adapted John-Varghese-EH modules are AGPL-3.0; the app is
-                    distributed under AGPL-3.0 with source and notices. Other
-                    preserved notices appear in the source bundle. AI assistance
-                    and reused material are disclosed.
-                  </p>
-                  <a className="button secondary" href="/source.zip" download>
-                    <Download size={14} />
-                    Download source & credits
-                  </a>
-                </section>
-              </div>
-            </>
-          )}
-
           <footer className="app-footer">
             <Brand small />
             <span>Clarity before commitment.</span>
@@ -2198,9 +1998,9 @@ export default function Workspace() {
           <Intake
             initialTitle={intakeInitial.title}
             initialText={intakeInitial.text}
-            initialMode={defaultMode}
+            initialMode={configured ? "gemini" : "local"}
             onAnalyze={analyze}
-            apiKey={sessionKey}
+            providerConfigured={configured}
             busy={busy}
             error={error}
           />

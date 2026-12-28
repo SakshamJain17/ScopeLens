@@ -30,7 +30,7 @@ The build creates a source archive at `/source.zip`. The archive command uses `z
 
 Create `.env.local` from `.env.example` and set `GEMINI_API_KEY`. `GEMINI_MODEL` defaults to `gemini-2.5-flash`; select a model enabled for your key if necessary. Restart the server after editing environment settings. Never use a `NEXT_PUBLIC_` prefix for credentials.
 
-Alternatively, supply a session key in Settings. It remains in tab memory and is sent to this app's server only for provider requests. It is never included in local project storage, share links or backups. Configuration status checks presence, not validity; a real analysis verifies provider access.
+On Vercel, configure GEMINI_API_KEY in the project environment variables and redeploy. Provider keys are server-only; there is no Settings page or browser key-entry field. New requests default to Gemini when the server reports a configured key; otherwise the local scanner remains available. Configuration checks presence, not validity; a real analysis verifies provider access.
 
 Choose **Gemini + verification** when analyzing a new request. Common contact details are masked in the browser before text requests. Provider failures are surfaced clearly; select the local scanner to continue without sending another external request. Local mode is deterministic and does not secretly call a provider.
 
