@@ -2,6 +2,15 @@
 
 No source repository's test counts, user research or benchmark results are inherited as ScopeLens evidence.
 
+## Focus entry update — 28 December 2026
+
+- `npm test`: **32 tests passed across 4 files**. New Web Audio contract tests verify one-shot playback after arming, mute behavior and missing browser audio support. These use a mocked AudioContext and do not establish audible device playback.
+- Desktop browser inspection confirmed pointer movement updates the magnifying glass position. The Enter Dashboard button opens `/workspace`; entry also works with sound disabled. No browser error entries were recorded during the checked entry.
+- The black-and-white workspace keeps its working project tabs and uses text-first actions without decorative arrows.
+- Mobile page width was measured at 390 px with a 390 px viewport. A small magnified-text wrapping issue was found and adjusted before publishing.
+- System audio capture was unavailable for this model. Audible sound on actual speakers/headphones and cross-browser audio behavior remain unverified. System volume was not changed.
+- No PDF was generated in this update. The three Round 3 commitments are recorded in `docs/ROUND3_COMMITMENTS.md` and are explicitly future work.
+
 ## Cinematic Noir update — 28 December 2026
 
 - `npm test`: **29 tests passed across 3 files**, including the submitted café workflow, uncertain client answers, earlier/pending answer comparison, unsupported-claim removal and analysis API contracts.

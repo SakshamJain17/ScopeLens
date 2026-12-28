@@ -1,10 +1,10 @@
 # ScopeLens implementation status
 
-## Cinematic Noir redesign
+## Focused scope entry
 
-The homepage at `/` uses deep black and off-white sections, red selection accents, sharp surfaces, a procedural lens illustration, a grain overlay, difference-blended navigation, a two-column workflow gallery, a manifesto and a large workspace call to action. Scroll transforms use requestAnimationFrame; intersection reveals and hover motion respect reduced-motion preferences. `/workspace` contains the actual product. Existing root question links redirect to `/workspace#clarify=…`.
+The homepage at `/` is a single-screen introduction with an interactive magnifying glass over a fictional client request, one Enter Dashboard action and a visible sound toggle. Pointer movement shifts the lens; reduced-motion preferences disable the motion. A quiet procedural shutter sound is unlocked by the click and played once when the workspace mounts. No external audio service or music is used. Dashboard actions are text-first, with decorative arrows removed. `/workspace` contains the product. Legacy root question links redirect to `/workspace#clarify=…`.
 
-ZTNature was not supplied. Locally bundled DM Sans Variable and a system serif italic form the alternative pairing. No proprietary font or external stock image is required. The circular lens and arrow buttons are intentional circular motifs; panels and controls have sharp corners.
+Locally bundled DM Sans is used throughout. ZTNature was not supplied. The black-and-white workspace retains red selection accents and sharp surfaces. See [product checklist](PRODUCT_CHECKLIST.md) for shipped, unverified and future work.
 
 ## Submitted proposal coverage
 
@@ -26,7 +26,7 @@ ZTNature was not supplied. Locally bundled DM Sans Variable and a system serif i
 | Documents and screenshots | Local PDF/TXT/MD/EML extraction; Gemini screenshot transcription requires a key |
 | Dictation | Feature-detected browser speech recognition; physical microphone remains unverified |
 | Exports and saves | Markdown, clipboard text, browser-print PDF, validated JSON and explicit localStorage save |
-| Public deployment | Not performed; local app only |
+| Public deployment | Live at https://scopelens-app.vercel.app |
 | User evaluation | Planned sessions and labeled-request evaluation remain outstanding |
 
 ## Nine reference projects

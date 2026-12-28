@@ -1,297 +1,159 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Crosshair, Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Volume2, VolumeX } from "lucide-react";
+import { armEntrySound } from "@/lib/entry-sound";
 
-const chapters = [
-  {
-    n: "01",
-    title: "Find the evidence.",
-    type: "SOURCE → DECISION",
-    description:
-      "Separate what was said from what was assumed. Inspect exact quotes, unclear wording and missing decisions.",
-    kind: "evidence",
-  },
-  {
-    n: "02",
-    title: "Ask what matters.",
-    type: "QUESTION → CLARITY",
-    description:
-      "Prioritize the next useful conversation. Share selected questions and review returned answers before applying them.",
-    kind: "questions",
-  },
-  {
-    n: "03",
-    title: "Make it tangible.",
-    type: "REQUEST → BRIEF",
-    description:
-      "Get an editable brief immediately. Keep unknowns visible, check deliverables and export a reference for the work.",
-    kind: "brief",
-  },
-  {
-    n: "04",
-    title: "Protect the agreement.",
-    type: "BASELINE → CHANGE",
-    description:
-      "Compare the next request with reviewed scope. Propose changes, record approval and preserve earlier versions.",
-    kind: "scope",
-  },
-];
 export default function NoirHome() {
-  const hero = useRef<HTMLElement>(null);
-  const [menu, setMenu] = useState(false);
+  const router = useRouter();
+  const scene = useRef<HTMLDivElement>(null);
+  const [sound, setSound] = useState(true);
+  const [entering, setEntering] = useState(false);
+  const [focused, setFocused] = useState(false);
   useEffect(() => {
     if (window.location.hash.startsWith("#clarify=")) {
-      window.location.replace("/workspace" + window.location.hash);
+      router.replace("/workspace" + window.location.hash);
       return;
     }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    const update = () => {
-      if (reduced.matches || !hero.current) return;
-      const progress = Math.min(
-        1,
-        Math.max(0, window.scrollY / (window.innerHeight * 0.75)),
-      );
-      hero.current.style.setProperty("--depth", String(progress));
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.12 },
-    );
-    document
-      .querySelectorAll(".noir-reveal")
-      .forEach((el) => observer.observe(el));
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, []);
+    router.prefetch("/workspace");
+  }, [router]);
+  function enter() {
+    if (entering) return;
+    setEntering(true);
+    armEntrySound(sound);
+    router.push("/workspace");
+  }
+  function move(event: React.PointerEvent<HTMLDivElement>) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 50;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 38;
+    scene.current?.style.setProperty("--lens-x", `${x}px`);
+    scene.current?.style.setProperty("--lens-y", `${y}px`);
+  }
+  function reset() {
+    setFocused(false);
+    scene.current?.style.setProperty("--lens-x", "0px");
+    scene.current?.style.setProperty("--lens-y", "0px");
+  }
   return (
-    <main className="noir-home">
-      <a className="noir-skip" href="#workflow">
-        Skip to workflow
+    <main className={`entry-page ${entering ? "entry-opening" : ""}`}>
+      <a className="entry-skip" href="#enter-dashboard">
+        Skip to dashboard entry
       </a>
-      <header className="noir-nav">
-        <Link className="noir-wordmark" href="/" aria-label="ScopeLens home">
-          <Crosshair size={25} strokeWidth={1.2} /> ScopeLens<span>®</span>
-        </Link>
-        <nav
-          className={menu ? "noir-links is-open" : "noir-links"}
-          aria-label="Main navigation"
-        >
-          <a href="#workflow" onClick={() => setMenu(false)}>
-            The workflow
-          </a>
-          <a href="#principle" onClick={() => setMenu(false)}>
-            Our principle
-          </a>
-          <Link href="/workspace">
-            Open workspace <ArrowUpRight size={17} />
-          </Link>
-        </nav>
+      <header className="entry-header">
+        <a className="entry-brand" href="/" aria-label="ScopeLens home">
+          <span className="entry-brand-mark" aria-hidden="true" />
+          ScopeLens
+        </a>
+        <span className="entry-team">BY BYTECODERS</span>
         <button
-          className="noir-menu"
-          aria-label={menu ? "Close navigation" : "Open navigation"}
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
+          className="entry-sound"
+          type="button"
+          aria-pressed={sound}
+          onClick={() => setSound(!sound)}
+          aria-label={sound ? "Mute entry sound" : "Enable entry sound"}
         >
-          {menu ? <X /> : <Menu />}
+          {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          <span>Sound {sound ? "on" : "off"}</span>
         </button>
       </header>
-      <section className="noir-hero" ref={hero}>
-        <div className="noir-scene" aria-hidden="true">
-          <div className="noir-lens">
-            <i />
-            <i />
-            <i />
-            <i />
-            <div className="lens-cross" />
-          </div>
-        </div>
-        <div className="noir-hero-top">
-          <span>BYTECODERS / SCOPE INTELLIGENCE</span>
-          <span>FROM REQUEST TO AGREEMENT</span>
-        </div>
-        <div className="noir-hero-title">
-          <span className="noir-kicker">A little less assumption.</span>
-          <h1>
-            See the
+      <section className="entry-main" aria-labelledby="entry-title">
+        <div className="entry-copy">
+          <span className="entry-label">PROJECT SCOPE, IN FOCUS</span>
+          <h1 id="entry-title">
+            A clear brief.
             <br />
-            <em>whole</em> scope<span className="noir-period">.</span>
+            <span>Before you build.</span>
           </h1>
-          <span className="noir-side-label">Clearly.</span>
-        </div>
-        <div className="noir-hero-bottom">
-          <a className="noir-scroll" href="#workflow">
-            <ArrowDown size={18} />
-            <span>SCROLL TO EXPLORE</span>
-          </a>
           <p>
-            A loose request. A clear starting point.
-            <br />
-            Turn the conversation into evidence,
-            <br />
-            decisions, and a brief you can build on.
+            Start with your client’s request. Find the missing decisions, ask
+            the right questions, and agree on the work.
           </p>
-          <Link className="noir-cta" href="/workspace">
-            Bring it into focus <ArrowUpRight size={21} />
-          </Link>
+          <button
+            id="enter-dashboard"
+            className="entry-button"
+            onClick={enter}
+            disabled={entering}
+          >
+            {entering ? "Opening workspace…" : "Enter Dashboard"}
+          </button>
+          <span className="entry-entry-note">
+            No account needed. Local analysis works without a key.
+          </span>
         </div>
-        <div className="noir-hero-caption">
-          <span>01 — THE BIG PICTURE</span>
-          <span>HUMAN REVIEW. ALWAYS.</span>
-        </div>
-      </section>
-      <section className="noir-work" id="workflow">
-        <div className="noir-section-top">
-          <span>THE WORKFLOW</span>
-          <span>FOUR MOVES. ONE SHARED UNDERSTANDING.</span>
-        </div>
-        <h2 className="noir-section-title noir-reveal">
-          LESS GUESS.
-          <br />
-          <em>MORE</em> CLARITY.
-        </h2>
-        <div className="noir-work-grid">
-          {chapters.map((chapter) => (
-            <Link
-              href={`/workspace#view=${chapter.kind === "evidence" ? "graph" : chapter.kind === "scope" ? "scope" : chapter.kind}`}
-              className={`noir-project noir-reveal ${chapter.kind}`}
-              key={chapter.n}
-            >
-              <div className="noir-project-art" aria-hidden="true">
-                <span className="noir-art-index">/{chapter.n}</span>
-                {chapter.kind === "evidence" && (
-                  <div className="art-evidence">
-                    <span>“Make it modern. Ready ASAP.”</span>
-                    <div className="art-connector" />
-                    <div>
-                      <b>MODERN</b>
-                      <span>Design reference?</span>
-                      <b>ASAP</b>
-                      <span>Which exact date?</span>
-                    </div>
-                  </div>
-                )}
-                {chapter.kind === "questions" && (
-                  <div className="art-questions">
-                    <small>THE NEXT USEFUL CONVERSATION</small>
-                    <strong>
-                      What does
-                      <br />
-                      <em>done</em> look like?
-                    </strong>
-                    <span>01 / ACCEPTANCE CRITERIA</span>
-                  </div>
-                )}
-                {chapter.kind === "brief" && (
-                  <div className="art-brief">
-                    <small>SCOPELENS / PROJECT BRIEF</small>
-                    <b>
-                      The starting
-                      <br />
-                      point.
-                    </b>
-                    <span>01 — Confirmed deliverables</span>
-                    <i />
-                    <span>02 — Timeline</span>
-                    <i />
-                    <span>03 — Open decisions</span>
-                    <i />
-                  </div>
-                )}
-                {chapter.kind === "scope" && (
-                  <div className="art-scope">
-                    <span>BASELINE 01</span>
-                    <div />
-                    <strong>+</strong>
-                    <span>REVIEWED CHANGE</span>
-                    <div />
-                    <span>BASELINE 02</span>
-                  </div>
-                )}
-                <span className="noir-card-action">
-                  <ArrowUpRight size={24} />
-                </span>
-              </div>
-              <div className="noir-project-meta">
-                <span>{chapter.type}</span>
-                <span>{chapter.n} / 04</span>
-              </div>
-              <h3>{chapter.title}</h3>
-              <p>{chapter.description}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="noir-manifesto" id="principle">
-        <span className="noir-section-top">
-          THE PRINCIPLE / NO INVENTED CERTAINTY
-        </span>
-        <div className="noir-reveal">
-          <h2>
-            Every requirement
-            <br />
-            needs a <em>reason.</em>
-            <br />
-            Every unknown
-            <br />
-            deserves a question.
-          </h2>
-          <div className="noir-manifesto-line" />
-          <p>
-            Evidence before agreement.
-            <br />
-            Your judgment makes the final call.
-          </p>
-        </div>
-        <span className="noir-manifesto-note">
-          LOCAL SCANNER INCLUDED · GEMINI OPTIONAL
-        </span>
-      </section>
-      <footer className="noir-footer">
-        <Link href="/workspace" className="noir-footer-title">
-          FIND YOUR SCOPE <ArrowUpRight />
-        </Link>
-        <div className="noir-footer-grid">
-          <div>
-            <span className="noir-footer-label">EXPLORE</span>
-            <a href="#workflow">The workflow</a>
-            <Link href="/workspace">The workspace</Link>
-            <a href="/source.zip" download>
-              Source & credits
-            </a>
+        <div
+          className={`scope-scene ${focused ? "scope-focused" : ""}`}
+          ref={scene}
+          onPointerMove={move}
+          onPointerEnter={() => setFocused(true)}
+          onPointerLeave={reset}
+        >
+          <div className="scope-scene-top">
+            <span>REQUEST / 001</span>
+            <span>FICTIONAL EXAMPLE</span>
           </div>
-          <div>
-            <span className="noir-footer-label">
-              BUILT FOR THE NEXT CONVERSATION
-            </span>
+          <div className="scope-document" aria-hidden="true">
+            <span>CLIENT MESSAGE</span>
             <p>
-              One request.
+              We need a café website.
               <br />
-              <em>A clearer way forward.</em>
+              Home, Menu and Contact.
+              <br />
+              Make it modern.
+              <br />
+              Ready ASAP.
             </p>
+            <div />
+            <small>What’s stated. What’s still open.</small>
           </div>
-          <div>
-            <span>ScopeLens / ByteCoders</span>
-            <span>Local-first project intelligence.</span>
-            <span>© {new Date().getFullYear()} ByteCoders</span>
+          <div className="scope-instrument" aria-hidden="true">
+            <div className="scope-handle" />
+            <div className="scope-bezel">
+              <div className="scope-ticks" />
+              <span className="scope-engraving">SCOPELENS / 01</span>
+              <div className="scope-glass">
+                <div className="scope-glass-content">
+                  <span>CLIENT MESSAGE</span>
+                  <p>
+                    Make it modern.
+                    <br />
+                    Ready <mark>ASAP.</mark>
+                  </p>
+                  <div className="scope-focus-line" />
+                  <span className="scope-result-label">OPEN DECISION</span>
+                  <strong>Which launch date?</strong>
+                </div>
+                <div className="scope-glint" />
+              </div>
+              <span className="scope-magnification">2.0 ×</span>
+            </div>
           </div>
+          <div className="scope-scene-bottom">
+            <span className="scope-status-dot" />
+            <span>
+              {focused
+                ? "Unclear wording found"
+                : "Move over the lens to inspect"}
+            </span>
+            <span className="scope-coordinates" aria-hidden="true">
+              51 / 08
+            </span>
+          </div>
+          <span className="sr-only">
+            A magnifying glass examines a fictional client message and flags
+            “ASAP” as an unresolved launch date.
+          </span>
         </div>
+      </section>
+      <footer className="entry-footer">
+        <p>
+          <span>01</span> Read the request <i /> <span>02</span> Resolve the
+          gaps <i /> <span>03</span> Review the brief
+        </p>
+        <a href="/source.zip" download>
+          Source & credits
+        </a>
       </footer>
     </main>
   );

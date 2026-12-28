@@ -1,5 +1,7 @@
 # ScopeLens
 
+[Open ScopeLens](https://scopelens-app.vercel.app) · [Workspace](https://scopelens-app.vercel.app/workspace) · [Product checklist](docs/PRODUCT_CHECKLIST.md)
+
 **Evidence before agreement.** A project-scope intelligence workspace by **ByteCoders**.
 
 ScopeLens turns a vague client request into source-linked requirements, open decisions, prioritized questions and an editable brief. A decision graph explains suggested planning relationships; dated baselines and reviewed change proposals keep later requests in context.
@@ -13,7 +15,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000) for the Cinematic Noir introduction, or [/workspace](http://127.0.0.1:3000/workspace) for the product. The initial Lumina Studio project is a clearly labeled fictional example analyzed by the actual local engine. No API key or account is needed for local analysis.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) for the interactive scope introduction, or [/workspace](http://127.0.0.1:3000/workspace) for the product. The initial Lumina Studio project is a clearly labeled fictional example analyzed by the actual local engine. No API key or account is needed for local analysis.
 
 For a production build:
 
@@ -44,7 +46,7 @@ Choose **Gemini + verification** when analyzing a new request. Common contact de
 8. **Scope guard:** compare a new message with the latest snapshot, inspect possible additions/removals/constraint changes, choose what to propose, and enter fee and timing impacts yourself. Copy the proposal. Only an explicitly supplied, reviewed approval record can create a new snapshot. No client identity is authenticated.
 9. **Replay:** inspect the local decision history and earlier scope snapshots. Save explicitly to retain the project in this browser. Export a backup before clearing browser data or switching devices.
 
-Localhost question links work only on the host computer. Deploy the app to an HTTPS host before sharing externally. External deployment and form submission were not performed as part of the local build.
+Localhost question links work only on the host computer. Deploy the app to an HTTPS host before sharing externally. The current application is hosted at https://scopelens-app.vercel.app; no event-form submission has been performed.
 
 ## Technical structure
 

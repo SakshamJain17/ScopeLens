@@ -43,6 +43,7 @@ import Inspector from "./Inspector";
 import Intake from "./Intake";
 import ClientForm from "./ClientForm";
 import AnswerReview from "./AnswerReview";
+import { playEntrySound } from "@/lib/entry-sound";
 import { reviewAnswer } from "@/lib/answer-review";
 import { compileAnalysis } from "@/lib/analyze";
 import { composeBrief, currentItems, deliverables } from "@/lib/brief";
@@ -165,6 +166,7 @@ export default function Workspace() {
     text: string;
   }>({ title: "", text: "" });
   useEffect(() => {
+    playEntrySound();
     setSaved(readProjects());
     const hash = window.location.hash;
     if (hash.startsWith("#view=")) {
