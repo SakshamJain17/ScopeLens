@@ -129,7 +129,10 @@ export function compileAnalysis(
   // Literal quotes are the displayed and exported facts; paraphrases are never promoted.
   for (const [index, item] of verified.items.entries()) {
     item.id = `req-${index + 1}`;
-    if(aiCandidates && !item.wasDemoted){item.note=null;item.why="Provider candidate matched to original source; human review is still required.";}
+    if (aiCandidates && !item.wasDemoted) {
+      item.note = null;
+      item.why = "Provider candidate matched to original source; human review is still required.";
+    }
     if (!item.quote || item.wasDemoted) continue;
     const exact = verifyQuote(
       original,
@@ -154,9 +157,14 @@ export function compileAnalysis(
       original.slice(0, item.start!).match(/[^.!?;\n]*$/u)?.[0] || "";
     const right = original.slice(item.end!).match(/^[^.!?;\n]*/u)?.[0] || "";
     const context = (left + item.quote + right).trim();
-    const negative = /\b(?:no|without|not|never|don.t|do not)\b/i;
+    const negative = /\b(?:no|without|not|never|don.t|do not|excluded|out of scope)\b/i;
+    const questionEnded = /\?\s*$/.test(item.quote) ||
+      (!/[.!?;]\s*$/.test(item.quote) &&
+        /^\?/.test(original.slice(item.end! + right.length)));
+    const openQuestion = questionEnded &&
+      /^(?:can|could|would|should|may|might|is it possible|do you|what if)\b/i.test(context);
     if (
-      (negative.test(context) || tentative.test(context)) &&
+      (negative.test(context) || tentative.test(context) || openQuestion) &&
       !negative.test(item.quote)
     ) {
       const contextStart = original.indexOf(
@@ -169,8 +177,9 @@ export function compileAnalysis(
           label: context,
           start: contextStart,
           end: contextStart + context.length,
-          status: "Unclear",
-          note: "Source context includes negation. Review the full clause before including this feature.",
+          status: isExplicitExclusion({ ...item, quote: context, status: "Confirmed" })
+            ? "Confirmed" : "Unclear",
+          note: "Review the full source clause and its qualifiers before including this item.",
         });
     }
     const background =
@@ -205,7 +214,7 @@ export function compileAnalysis(
           "i",
         ).test(normalized);
       });
-    if (vague || tentative.test(item.quote)) item.status = "Unclear";
+    if (vague || tentative.test(item.quote) || openQuestion) item.status = "Unclear";
     if (
       item.status === "Confirmed" &&
       ["feature", "deliverable"].includes(item.category) &&

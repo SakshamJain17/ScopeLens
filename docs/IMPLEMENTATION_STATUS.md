@@ -29,6 +29,6 @@ Gemini extraction/image routes remain optional and server-keyed. The existing Ad
 
 ## Evidence and limitations
 
-See `VERIFICATION.md` for actual command/browser results and `workspace-evaluation.json` for 50 fictional scenario results. These are authored regressions, not independently adjudicated general accuracy. Source manifests and THIRD_PARTY_NOTICES.md distinguish reviewed references, historically adapted code and new implementation.
+See `VERIFICATION.md` for actual command/browser results and `workspace-evaluation.json` for 50 fictional scenario results. These are authored regressions, not independently adjudicated general accuracy. `THIRD_PARTY_NOTICES.md` and the included-code manifest retain attribution for adapted modules; competitive research is not part of the published product documentation.
 
 A broader independent user evaluation, live provider test and approved persistent deployment remain outstanding. The exact three commitments are unchanged in `ROUND3_COMMITMENTS.md`; their external deployed completion criterion is not represented as finished by local code alone.

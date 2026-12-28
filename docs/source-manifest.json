@@ -28,20 +28,5 @@
     "repository": "https://github.com/hridaydedhia/BriefReady_BroWeCooked.git",
     "commit": "553985b9b737fc62958f26eaed47385bd194e5d8",
     "licenseFile": false
-  },
-  {
-    "repository": "https://github.com/rohitbuildsdev/BriefReady.git",
-    "commit": "79b553f6dbc1ab5bf0e485ba28c1e14061faf935",
-    "licenseFile": false
-  },
-  {
-    "repository": "https://github.com/shubham392007-sketch/CodeAstra-BriefReady.git",
-    "commit": "76eec6194aa30bcee8a2fcc55e94ce7769032f31",
-    "licenseFile": false
-  },
-  {
-    "repository": "https://github.com/vaishnavi-codes07/BriefReady_Round3.git",
-    "commit": "9d0d15fd1ba227311ea9602c3915015da36d51bf",
-    "licenseFile": false
   }
 ]

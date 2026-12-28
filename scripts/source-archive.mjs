@@ -20,6 +20,7 @@ execFileSync("zip", [
   "tsconfig.json",
   "vitest.config.ts",
   "next.config.ts",
+  "vercel.json",
   "next-env.d.ts",
   ".env.example",
   ".gitignore",

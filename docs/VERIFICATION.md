@@ -2,6 +2,14 @@
 
 No source repository's test counts, user research or benchmark results are inherited as ScopeLens evidence.
 
+## Source hygiene and extraction hardening — 28 December 2026
+
+- `npm test`: **131 passed, one paid live-evaluation test intentionally skipped**. Added three regressions for short feature quotes hiding a postfix exclusion or an open question, and one invariant test iterating 28 Unicode/whitespace combinations. These are authored tests, not independent model accuracy.
+- Feature phrases in “Login is excluded” and “Online payments are out of scope” cannot become included deliverables from a cherry-picked model quote. “Can we add login?” stays open. All retained source spans still slice the original text exactly.
+- Removed competitor-comparison/reference documents and their manifests from the published product tree and README. Included-code license texts, headers and attribution remain. No code was imported from the six additional repositories reviewed in this pass.
+- Known credential-prefix, private-key and credential-URL pattern scan of 131 current text files and 171 reachable historical text blobs found no matches. Ignored local environment/runtime files were not read or published. This is a bounded pattern check, not proof of a complete security audit.
+- `vercel.json` disables automatic Git deployments; GitHub source publication and application deployment remain separate. The manual-only Actions workflow was not activated. No model calls, training, paid-service activation or deployment were requested or performed.
+
 ## Unified workspace upgrade — 28 December 2026
 
 These results supersede the historical feature status below. All briefs, messages and approval records used here were fictional fixtures.

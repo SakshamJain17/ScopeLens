@@ -24,7 +24,7 @@ npm start
 
 Project storage starts automatically in private `.scopelens/workspace.sqlite`. Keep the accompanying `.key` file with the database. Both are ignored by Git and excluded from `/source.zip`. Node's experimental built-in SQLite warning is expected. Data is not encrypted at rest; use a private disk/volume and export backups before clearing cookies or changing machines.
 
-The previously published Vercel URL runs an earlier build. **This update has not been deployed.** Shared-state APIs deliberately reject ephemeral Vercel/Lambda storage; browser analysis remains available there. Use an approved persistent backend before an external client handoff. [Hosting and recovery instructions](docs/WORKSPACE_SETUP.md).
+GitHub source updates do not publish the application: `vercel.json` disables automatic Git deployments. The previously published Vercel URL runs an earlier build. **This update has not been deployed.** Shared-state APIs deliberately reject ephemeral Vercel/Lambda storage; browser analysis remains available there. Use an approved persistent backend before an external client handoff. [Hosting and recovery instructions](docs/WORKSPACE_SETUP.md).
 
 ## The complete journey
 
@@ -79,8 +79,8 @@ Gemini, n8n and Adaption live operations were not performed during this update. 
 - No trained GNN, custom-trained model, legal signature, autonomous email agent, automatic pricing, project marketplace or measured delivery prediction is claimed. Dependencies/impact checks are rule-based planning suggestions.
 - The parser handles explicit role labels and supported English conflict patterns; it does not universally understand email/WhatsApp formats, multilingual semantics or implicit agreement. Fixed page-name decomposition is conservative; unsupported removals require clarification.
 
-## References and disclosure
+## License
 
-Existing adapted modules retain their authorship and license notices. The eighteen reference repositories and source review are documented in [competitive review](docs/COMPETITIVE_REVIEW.md) and its manifest. New workspace/backend code is written against ScopeLens's existing contracts; this is not a wholesale merger of those applications. Significant AI assistance is disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). ScopeLens is distributed under AGPL-3.0-only; `/source.zip` includes source, tests and documentation, never private environment files or runtime databases.
+AGPL-3.0-only. Required license and authorship notices for included code are retained in `LICENSE`, `licenses/` and `THIRD_PARTY_NOTICES.md`. `/source.zip` contains the application source, tests and documentation; private environment files and runtime databases are excluded.
 
-The exact three Round 3 commitments remain [recorded here](docs/ROUND3_COMMITMENTS.md). Local implementation and deployment status are distinguished; documentation, synthetic tests and a local demo are not substituted for independent user research or a deployed multi-device verification.
+The exact three Round 3 commitments are [recorded here](docs/ROUND3_COMMITMENTS.md). See [implementation status](docs/IMPLEMENTATION_STATUS.md) for what works locally and what remains to verify externally.

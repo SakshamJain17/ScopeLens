@@ -55,6 +55,36 @@ describe("unified extraction and source truth", () => {
       a.items.filter((i) => i.quote).every((i) => i.status !== "Confirmed"),
     ).toBe(true);
   });
+  it.each([
+    ["Login is excluded.", "Login"],
+    ["Online payments are out of scope.", "Online payments"],
+    ["Can we add login?", "login"],
+  ])("blocks cherry-picked feature confirmation: %s", (source, quote) => {
+    const a = compileAnalysis(source, [{
+      category: "feature", status: "Confirmed", label: quote, quote,
+      note: null, confidence: "high", why: "provider", coveredDecisionKey: null,
+    }]);
+    expect(deliverables(a, {})).toEqual([]);
+    for (const item of a.items.filter((i) => i.quote))
+      expect(source.slice(item.start!, item.end!)).toBe(item.quote);
+  });
+  it("preserves original spans across deterministic Unicode and whitespace variations", () => {
+    const decorations = ["", "😀", "café", "مرحبا", "日本語", "\u200b", "e\u0301"];
+    const spaces = [" ", "\t", "\r\n", "\u00a0"];
+    for (const prefix of decorations) for (const space of spaces) {
+      const source = `${prefix}${space}Build a gallery.${space}If approved, add login.`;
+      const p = makeProject("Span invariant", source);
+      expect(p.original).toBe(source);
+      const sourced = p.analysis.items.filter((i) => i.quote);
+      expect(sourced.length).toBeGreaterThan(0);
+      for (const item of sourced) {
+        expect(item.start).toBeGreaterThanOrEqual(0);
+        expect(item.end).toBeLessThanOrEqual(source.length);
+        expect(source.slice(item.start!, item.end!)).toBe(item.quote);
+      }
+      expect(deliverables(p.analysis, {}).some((i) => /login/i.test(i.quote!))).toBe(false);
+    }
+  });
   it("keeps a reviewed negative client reply out of included deliverables", () => {
     const p = makeProject("Reply", "If approved, add login.");
     const item = p.analysis.items.find((i) => i.quote?.includes("login"))!;

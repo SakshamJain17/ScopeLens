@@ -16,6 +16,8 @@ Open the link in another browser/profile for local verification. `localhost` is 
 
 ## Hosting requirements, pending approval
 
+`vercel.json` sets `git.deploymentEnabled` to false so authorized GitHub source pushes do not trigger Vercel Git deployments. This follows [Vercel Git configuration](https://vercel.com/docs/project-configuration/git-configuration). Hosting still requires separate approval; re-enable automatic deployments only as part of that reviewed setup.
+
 The main state service requires a persistent filesystem and a single application instance attached to it. `/api/projects`, `/api/client` and database health report unavailable on recognized ephemeral Vercel/AWS Lambda runtimes. Do not deploy this build as a claim of cloud persistence to the old Vercel site. A later multi-instance deployment should use a shared transactional store and distributed abuse limits rather than multiple independent SQLite files.
 
 A reviewable Dockerfile is included. It builds with Node 22.23.2 and installs `zip`, runs as the unprivileged Node user, listens on port 3000 and uses `/data/scopelens`. Mount a private persistent volume there, make it writable by the container's Node user, terminate HTTPS at the hosting proxy, and preserve same-origin routing for app and API. The Docker image was not built or deployed in this session; native npm build/run was tested. `.dockerignore` excludes credentials, local data, output, source checkouts and hosting metadata.

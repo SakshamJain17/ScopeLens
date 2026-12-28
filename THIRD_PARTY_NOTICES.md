@@ -1,8 +1,6 @@
-# Source credits and development disclosures
+# Included-code notices
 
-ScopeLens is a new integration and interface by ByteCoders, developed with OpenAI Codex assistance. The requester supplied nine repositories and stated permission to reuse their code. They were downloaded as read-only research checkouts, not forked. Pinned source commits are recorded in `docs/source-manifest.json`.
-
-Only the selected modules below are included in the running application. Other listed capabilities informed workflow design; this is not a wholesale merge of nine backends, and no authors' research results, test counts or team contributions are represented as ByteCoders' work.
+ScopeLens is developed by ByteCoders with OpenAI Codex assistance. The entries below identify code actually included or adapted in the application. Copyright headers and original MIT/AGPL license texts remain in place. Pinned origins for these modules are retained in `docs/source-manifest.json`.
 
 | Original repository                                                                                       | Included/adapted source or design influence                                                                                                                                                                                                                                                                                            |
 | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -12,27 +10,13 @@ Only the selected modules below are included in the running application. Other l
 | [John-Varghese-EH/BriefReady](https://github.com/John-Varghese-EH/BriefReady)                             | `src/lib/drift/{scanner,design-tokens,scope-drift}.ts` are preserved/adapted AGPL-3.0 modules. Original license is in `licenses/John-Varghese-EH.txt`. They inform local change scanning and design-token parsing. ScopeLens source is available from `/source.zip`, and the app is distributed under AGPL-3.0 as recorded in LICENSE. |
 | [Tejareddy-123-la/Brief-Ready-AKATSUKI](https://github.com/Tejareddy-123-la/Brief-Ready-AKATSUKI)         | `src/lib/engine/strictVerifier.ts`, adapted from `src/server/pipeline/verifier.ts`; ambiguity lexicon `src/data/vague-terms.json`. MIT copyright/license preserved in `licenses/Tejareddy-123-la.txt`. Interpretation checks and question dependency concepts also informed ScopeLens.                                                 |
 | [ShreyaSingh0210/BriefReady](https://github.com/ShreyaSingh0210/BriefReady)                               | Clipboard success/failure handling adapted in `src/components/UI.tsx`; reviewed-answer workflow, human approval and separation of builder edits informed the implementation. No repository LICENSE file was present; reuse relies on stated permission.                                                                                |
-| [rohitbuildsdev/BriefReady](https://github.com/rohitbuildsdev/BriefReady)                                 | Reference for original-text preservation, cautious template briefs, explicit browser saving and deterministic offline behavior. Its Python backend is not included.                                                                                                                                                                    |
-| [vaishnavi-codes07/BriefReady_Round3](https://github.com/vaishnavi-codes07/BriefReady_Round3)             | Reference for the intake→clarify→agreement journey, project boundaries, ranked questions and scope-creep review. ScopeLens example requests and UI are adapted/new; its sample analysis is not passed off as live inference.                                                                                                           |
-| [shubham392007-sketch/CodeAstra-BriefReady](https://github.com/shubham392007-sketch/CodeAstra-BriefReady) | Source inspection informed project organization, document handoff and export navigation. Its marketplace, authentication and messaging infrastructure are not bundled or simulated.                                                                                                                                                    |
 
-## New ScopeLens integration
+## ScopeLens implementation
 
-The interactive Evidence & Decision Graph, graph/ledger inspectors, suggested dependency links and impact counts, current UI, portable clarification answer-file protocol, state integration, local snapshots, change-proposal review, project replay, direct Gemini adapter and additional invariant tests were written/adapted for this workspace. Existing ideas such as dual interpretations and dependency-aware questions are credited above rather than claimed as wholly novel inventions.
+The conversation and scope domain, transactional workspace service, hosted client-link and reply-review routes, version-bound approval commands, scope pack and added tests were implemented for ScopeLens against its existing contracts. The later reference reviews did not add copied source. External research results, benchmark scores and contributions are not represented as ScopeLens work.
 
-## AI tools
+## Tools and dependencies
 
-- OpenAI Codex: implementation, source inspection, architecture, writing and testing assistance.
-- Superdesign: approved frontend draft generated with Gemini 3.1 Pro through its CLI; implemented and adapted in React/CSS. Design canvas and draft are recorded in `.superdesign/resume.json` in the working project.
-- Google Gemini at runtime: optional extraction and screenshot transcription, only after configuration and explicit user action.
-- Local analysis, graph dependencies, interpretation templates and brief composition are deterministic code; no custom-trained model, graph neural network or measured model consensus is claimed.
+OpenAI Codex assisted implementation, source inspection, documentation and testing. An earlier frontend draft used Superdesign with Gemini and was adapted into React/CSS. Optional runtime Gemini calls are server-configured and require explicit user action. Local analysis and graph/impact guidance are deterministic; no custom-trained model is claimed.
 
-Dependencies retain their individual licenses; the npm lockfile identifies installed versions. DM Sans and Manrope are supplied through Fontsource packages. PDF.js/pdfjs-dist supplies local PDF text extraction and its worker. Lucide supplies interface icons.
-
-## Submission integrity
-
-The official brief requires disclosure of reused material and significant AI assistance, accurate participant contributions and work within the event's authorized build window. ByteCoders should retain these disclosures and verify its event dates. No user interviews, impact measurements, live-provider success, cloud deployment or team-member identities are fabricated in this project.
-
-## Unified workspace upgrade
-
-The later review covered eighteen unique supplied repositories; file provenance is recorded in `docs/competitive-review-manifest.json`. New conversation/domain modules, normalized transactional project service, client-link/reply-review routes, scope entry/version commands, scope pack exporter and new tests were written for ScopeLens with Codex assistance against the existing contracts. No additional third-party source was copied in this upgrade. The nine historically adapted sources above remain credited and their licenses preserved. Competitor test counts, live deployments and research results are not claimed as ScopeLens evidence.
+Installed dependencies retain their own licenses. Fontsource provides DM Sans and Manrope, PDF.js provides document extraction, and Lucide provides icons. Dependency versions are recorded in the lockfile. The application is distributed under AGPL-3.0-only with corresponding source available at `/source.zip`.
