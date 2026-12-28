@@ -43,3 +43,7 @@ Existing `/api/analyze` and `/api/transcribe` remain supported. Local analysis u
 Baselines reject unreviewed coverage passages as well as unreviewed findings and unresolved conflicts. Snapshot `sourceReview` records literal-review counts. Generic saves cannot replace `coverageReviews` or `sourceImport`.
 
 A reviewed import stores `sourceImport` with `format`, complete `rawText`, `reviewed: true`, and message-to-original UTF-16 `ranges`. The backend checks body equality, bounds, duplicate mappings and overlap. The acknowledgement is a builder-supplied review assertion, not an authenticated identity or proof of human inspection. Existing source messages and subsequent additions retain stable IDs. The raw import is historical evidence for the originally captured messages; later appended messages are separate source records.
+
+## Hosted runtime
+
+Core project/client routes now use `workspaceOperation`: native persistent SQLite locally, private Blob-backed snapshots on Vercel. The same schemas, owner checks, commands and validation run in both. A conditional publication conflict returns 409 and requires reload; temporary function disk never counts as a successful hosted save. Health schemaVersion 4 names the current storage adapter. See `VERCEL_STORAGE.md`.

@@ -2,6 +2,12 @@
 
 No source repository's test counts, user research or benchmark results are inherited as ScopeLens evidence.
 
+## Vercel production release — 28 December 2026
+
+The user explicitly authorized deployment. The latest workflow is live at https://scopelens-app.vercel.app/workspace. **150 tests passed, one paid live-evaluation test skipped; typecheck/build passed.** The complete fictional HTTP smoke passed first against staged production and then the public production origin without Vercel login. Public database health is available; hosted state uses private Blob snapshot publication with strong ETag checks. See `DEPLOYMENT.md` for the deployment/commit, observed results, corrected staging issue and limits.
+
+The new private store uses the existing Hobby allowance; no paid-plan upgrade, paid inference, training or n8n activation was performed. Independent human sessions/labels remain pending. Historical statements below about no external deployment refer to the earlier releases and are superseded by this production record.
+
 ## Guided source review and conversation capture — 28 December 2026
 
 - `npm run check`: typecheck, **144 tests passed / one paid live-evaluation test intentionally skipped**, production build passed. Fifteen test files were discovered, fourteen passed and one was skipped. Existing local/provider/optional-job regressions remain included.

@@ -1,4 +1,6 @@
-# Judge-accessible release — prepared, not deployed
+# Alternative persistent-container hosting plan
+
+> Superseded as the default hosting path by the user-authorized Vercel release. See `DEPLOYMENT.md` and `VERCEL_STORAGE.md`. The Render estimate below remains an unprovisioned alternative; no Render subscription was activated.
 
 The latest project/client workflow requires the same persistent application backend for both roles. The old public site is an earlier build. Pushing source does not deploy it: automatic Vercel Git deployment remains disabled. A static-only host cannot provide these shared-state APIs.
 

@@ -6,7 +6,7 @@ Implemented: a single next-action card driven by source coverage, conflicts, pen
 
 Conversation imports now preview common WhatsApp/email/labeled boundaries, require explicit role/boundary acknowledgement, preserve raw text and validate exact message ranges. Names alone never establish roles. Client-only source text drives checklist selection; builder suggestions cannot select an unrelated client checklist.
 
-The independent evaluation path has 20 new input-only fictional cases, blank reviewer packets, dataset-bound annotation validation and honest pending/null metrics until human labels are supplied. Fresh-user task sheets and persistent hosting/Compose instructions are prepared. Independent humans and external hosting remain outstanding.
+The independent evaluation path has 20 new input-only fictional cases, blank reviewer packets, dataset-bound annotation validation and honest pending/null metrics until human labels are supplied. Fresh-user task sheets and persistent hosting/Compose instructions are prepared. The workflow is now deployed on Vercel; independent human evaluation remains outstanding. See `DEPLOYMENT.md`.
 
 ## Unified workspace release
 
@@ -16,7 +16,7 @@ The full P0/P1/P2 checklist is implemented in source and locally verifiable thro
 | --- | --- | --- |
 | Shared safer extraction | Qualifier/negation context, non-feature exclusions, background separation and reviewed negative replies | Shared local/compiler tests and fictional scenarios; heuristic English coverage |
 | Consistent state | Stable message-scoped IDs, normalized transactional backend, owner isolation, review progress, immutable snapshots, optimistic revisions and command idempotency | Store/API tests and local HTTP smoke; browser-bound ownership, not email accounts |
-| Hosted clarification | Frozen question-only links, expiry/revocation, partial submissions, undecided answers, explicit per-response apply/reject | Separate local builder/client browsers and API tests; external hosting not deployed |
+| Hosted clarification | Frozen question-only links, expiry/revocation, partial submissions, undecided answers, explicit per-response apply/reject | Separate local builder/client browsers and API tests; public Vercel workflow verified |
 | Conversation reconciliation | Supplied roles/times, exact per-message/global spans, duplicate suppression, supported budget/date/polarity conflicts and explicit resolutions | Labeled conversation tests; labels not authenticated and general semantic understanding not claimed |
 | Precise versions | Stable scope entries, supported page decomposition, exact removal, exclusion reversals, selected changes, stale proposal rejection, version comparison | Domain/store/smoke tests; ambiguous/unsupported targets require clarification |
 | Change impact | Existing evidence links plus affected decisions and labeled acceptance/ownership planning suggestions | Deterministic rule guidance; no automatic fees, delivery prediction or inferred commitment |
@@ -39,4 +39,4 @@ Gemini extraction/image routes remain optional and server-keyed. The existing Ad
 
 See `VERIFICATION.md` for actual command/browser results and `workspace-evaluation.json` for 50 fictional scenario results. These are authored regressions, not independently adjudicated general accuracy. `THIRD_PARTY_NOTICES.md` and the included-code manifest retain attribution for adapted modules; competitive research is not part of the published product documentation.
 
-A broader independent user evaluation and live provider test remain outstanding. The user has authorized a Vercel deployment; release evidence is recorded separately. The exact three commitments are unchanged in `ROUND3_COMMITMENTS.md`; their external deployed completion criterion is not represented as finished by local code alone.
+A broader independent user evaluation and live provider test remain outstanding. The user-authorized Vercel deployment passed staged and public HTTP verification; see `DEPLOYMENT.md`. The exact three commitments are unchanged in `ROUND3_COMMITMENTS.md`; their external deployed completion criterion is not represented as finished by local code alone.

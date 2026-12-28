@@ -11,6 +11,7 @@ Repository entry points:
 - docs/HOLDOUT_REVIEW.md: independent annotation workflow; human review pending
 - docs/HOSTING_REVIEW.md: persistent hosting acceptance and cost estimate
 - docs/API.md: project/client command contracts
+- docs/DEPLOYMENT.md: current production release and observations
 - docs/VERIFICATION.md: actual checks and limitations
 - docs/workspace-evaluation.json: fictional regression results with provenance disclosure
 - THIRD_PARTY_NOTICES.md: reuse, licensing and AI assistance
@@ -19,4 +20,4 @@ UI: /workspace
 Health: /api/health
 Client links: /client/<capability-token>
 
-Use the documented tests and fresh input to assess behavior. Synthetic cases do not establish universal accuracy. The new backend has been verified locally and is not claimed deployed to the old Vercel site. No authenticated client signature, custom-trained model, GNN or independent user-study result is claimed.
+Use the documented tests and fresh input to assess behavior. Synthetic cases do not establish universal accuracy. The latest backend is deployed to scopelens-app.vercel.app; see docs/DEPLOYMENT.md for staged/public verification and hosting limits. No authenticated client signature, custom-trained model, GNN or independent user-study result is claimed.
