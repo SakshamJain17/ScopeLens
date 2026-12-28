@@ -25,6 +25,7 @@ execFileSync("zip", [
   "next-env.d.ts",
   ".env.example",
   ".gitignore",
+  ".vercelignore",
   "LICENSE",
   "AGENTS.md",
   "public/llms.txt",

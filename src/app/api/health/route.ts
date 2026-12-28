@@ -1,16 +1,21 @@
-import { workspaceStore } from "@/lib/server/workspace-store";
+import {
+  workspaceOperation,
+  storageKind,
+} from "@/lib/server/workspace-runtime";
 export const runtime = "nodejs";
 export async function GET() {
   try {
-    workspaceStore().db.prepare("SELECT 1").get();
+    await workspaceOperation(false, (store) => {
+      store.db.prepare("SELECT 1").get();
+    });
     return Response.json(
       {
         status: "ok",
         application: "ScopeLens",
-        schemaVersion: 3,
+        schemaVersion: 4,
         localAnalysis: true,
         database: "available",
-        storage: "persistent SQLite volume required",
+        storage: storageKind(),
         optionalGeminiConfigured: Boolean(process.env.GEMINI_API_KEY),
       },
       { headers: { "Cache-Control": "no-store" } },

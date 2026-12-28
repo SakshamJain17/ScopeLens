@@ -29,7 +29,7 @@ The full P0/P1/P2 checklist is implemented in source and locally verifiable thro
 
 `src/lib/server/workspace-store.ts` owns persistent project commands using a single SQLite transaction per state transition. Source/evidence, requirement, baseline, event, link, submission, reply review, proposal and command tables are real application state. Generic updates cannot rewrite protected state. Owner capability cookies isolate browser workspaces; public client tokens expose only intended questions/title/expiry. Full backup imports remain explicitly supplied historical records, not authenticated server history.
 
-`/api/projects`, `/api/projects/:id`, `/api/client/:token` and `/api/health` form the state API. Runtime files live outside `public/`, are ignored by Git and excluded from the source archive. Ephemeral Vercel/Lambda shared-state hosting is explicitly refused. A private persistent single-instance backend is required for external use.
+`/api/projects`, `/api/projects/:id`, `/api/client/:token` and `/api/health` form the state API. Runtime files live outside `public/`, are ignored by Git and excluded from the source archive. Direct local-disk storage is refused on ephemeral runtimes. Vercel now routes core workspace/client operations through a private Blob snapshot adapter with fresh reads, temporary SQLite execution and conditional publication; native persistent single-instance hosting remains supported.
 
 ## Optional providers and old preview
 
@@ -39,4 +39,4 @@ Gemini extraction/image routes remain optional and server-keyed. The existing Ad
 
 See `VERIFICATION.md` for actual command/browser results and `workspace-evaluation.json` for 50 fictional scenario results. These are authored regressions, not independently adjudicated general accuracy. `THIRD_PARTY_NOTICES.md` and the included-code manifest retain attribution for adapted modules; competitive research is not part of the published product documentation.
 
-A broader independent user evaluation, live provider test and approved persistent deployment remain outstanding. The exact three commitments are unchanged in `ROUND3_COMMITMENTS.md`; their external deployed completion criterion is not represented as finished by local code alone.
+A broader independent user evaluation and live provider test remain outstanding. The user has authorized a Vercel deployment; release evidence is recorded separately. The exact three commitments are unchanged in `ROUND3_COMMITMENTS.md`; their external deployed completion criterion is not represented as finished by local code alone.

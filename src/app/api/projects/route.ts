@@ -1,4 +1,7 @@
-import { workspaceStore } from "@/lib/server/workspace-store";
+import {
+  workspaceOperation,
+  storageKind,
+} from "@/lib/server/workspace-runtime";
 import {
   ownerSession,
   readJson,
@@ -11,8 +14,10 @@ export async function GET(request: Request) {
     const session = ownerSession(request, true);
     return Response.json(
       {
-        projects: workspaceStore().list(session.owner),
-        storage: "persistent-local-sqlite",
+        projects: await workspaceOperation(false, (store) =>
+          store.list(session.owner),
+        ),
+        storage: storageKind(),
       },
       {
         headers: {
@@ -28,11 +33,11 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const { owner } = ownerSession(request);
+    const input = await readJson(request, 1_000_000);
     return Response.json(
       {
-        project: workspaceStore().save(
-          owner,
-          await readJson(request, 1_000_000),
+        project: await workspaceOperation(true, (store) =>
+          store.save(owner, input),
         ),
       },
       { headers: privateHeaders },

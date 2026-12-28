@@ -1,0 +1,15 @@
+.git
+.sources
+.scopelens
+.env*
+!.env.example
+node_modules
+.next
+output
+.playwright-cli
+.superdesign
+*.tsbuildinfo
+.vercel
+.DS_Store
+*.sqlite
+*.sqlite.key

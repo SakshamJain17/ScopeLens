@@ -4,7 +4,7 @@
 
 Run the repository using README instructions and open `/workspace`. Local analysis needs no model account. Verify the primary journey with a fresh fictional request, not just the supplied demo. The exact three commitments are in `ROUND3_COMMITMENTS.md`; current implementation and deployment limits are in `IMPLEMENTATION_STATUS.md`.
 
-The prior Vercel deployment has not been updated by this work. Use a native local build for the new backend, or an approved persistent host. `npm run build` is not a deployment.
+The Vercel release uses private durable snapshot storage; native local storage remains available. See `VERCEL_STORAGE.md` and the current deployment record. `npm run build` alone is not a deployment.
 
 ## Reproduce the evidence
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { workspaceStore } from "@/lib/server/workspace-store";
+import { workspaceOperation } from "@/lib/server/workspace-runtime";
 import {
   readJson,
   privateHeaders,
@@ -12,9 +12,12 @@ const Token = z.string().regex(/^[a-f0-9]{64}$/);
 export async function GET(_request: Request, context: Context) {
   try {
     const token = Token.parse((await context.params).token);
-    return Response.json(workspaceStore().client(token).view, {
-      headers: privateHeaders,
-    });
+    return Response.json(
+      await workspaceOperation(false, (store) => store.client(token).view),
+      {
+        headers: privateHeaders,
+      },
+    );
   } catch (e) {
     return workspaceError(e);
   }
@@ -41,7 +44,9 @@ export async function POST(request: Request, context: Context) {
       .strict()
       .parse(await readJson(request, 100_000));
     return Response.json(
-      workspaceStore().submit(token, body.requestId, body.answers),
+      await workspaceOperation(true, (store) =>
+        store.submit(token, body.requestId, body.answers),
+      ),
       { headers: privateHeaders },
     );
   } catch (e) {

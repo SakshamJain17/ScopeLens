@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 const base = process.env.SCOPELENS_SMOKE_URL || "http://127.0.0.1:3000";
-if (!/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(base))
+const local = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(base);
+const approvedRemote =
+  process.env.SCOPELENS_SMOKE_APPROVED_REMOTE === "true" &&
+  base === "https://scopelens-app.vercel.app";
+if (!local && !approvedRemote)
   throw new Error(
-    "This smoke script is restricted to a localhost synthetic run.",
+    "Use localhost, or explicitly authorize the existing ScopeLens production origin for fictional release verification.",
   );
 const session = await fetch(base + "/api/projects");
 assert.equal(session.status, 200);
@@ -48,10 +52,10 @@ let project = (
   })
 ).data.project;
 assert(project.serverRevision);
-async function command(payload) {
+async function command(payload, requestId = crypto.randomUUID()) {
   const r = await call(`/api/projects/${project.id}`, "POST", {
     revision: project.serverRevision,
-    requestId: crypto.randomUUID(),
+    requestId,
     payload,
   });
   assert.equal(r.status, 200, JSON.stringify(r.data));
@@ -61,7 +65,24 @@ async function command(payload) {
 let token;
 try {
   const q = project.analysis.questions[0];
-  const link = await command({ action: "link", questionIds: [q.id], hours: 1 });
+  const linkRequestId = crypto.randomUUID();
+  const linkPayload = { action: "link", questionIds: [q.id], hours: 1 };
+  const revisionBeforeLink = project.serverRevision;
+  const link = await command(linkPayload, linkRequestId);
+  const replay = await call(`/api/projects/${project.id}`, "POST", {
+    revision: revisionBeforeLink,
+    requestId: linkRequestId,
+    payload: linkPayload,
+  });
+  assert.equal(replay.status, 200);
+  assert.equal(replay.data.link.token, link.link.token);
+  const stranger = await fetch(base + "/api/projects");
+  const strangerCookie = stranger.headers.get("set-cookie")?.split(";")[0];
+  assert(strangerCookie);
+  const isolated = await fetch(base + `/api/projects/${project.id}`, {
+    headers: { cookie: strangerCookie, Origin: base },
+  });
+  assert.equal(isolated.status, 404);
   token = link.link.token;
   const view = await call(`/api/client/${token}`, "GET", undefined, false);
   assert.equal(view.status, 200);

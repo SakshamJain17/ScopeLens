@@ -24,7 +24,7 @@ npm start
 
 Project storage starts automatically in private `.scopelens/workspace.sqlite`. Keep the accompanying `.key` file with the database. Both are ignored by Git and excluded from `/source.zip`. Node's experimental built-in SQLite warning is expected. Data is not encrypted at rest; use a private disk/volume and export backups before clearing cookies or changing machines.
 
-GitHub source updates do not publish the application: `vercel.json` disables automatic Git deployments. The previously published Vercel URL runs an earlier build. **This update has not been deployed.** Shared-state APIs deliberately reject ephemeral Vercel/Lambda storage; browser analysis remains available there. Use an approved persistent backend before an external client handoff. [Hosting and recovery instructions](docs/WORKSPACE_SETUP.md).
+Production releases target [ScopeLens on Vercel](https://scopelens-app.vercel.app/workspace). Source pushes do not auto-publish: `vercel.json` keeps automatic Git deployments disabled. The Vercel runtime uses a **private Blob-backed SQLite snapshot**, with fresh reads and conditional ETag writes to reject concurrent overwrites. Local development still uses the private `.scopelens` directory. No optional AI account is needed. [Hosted storage design and limits](docs/VERCEL_STORAGE.md).
 
 ## What to do next
 
@@ -74,9 +74,11 @@ Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in `.env.local`; restart the 
 
 Gemini, n8n and Adaption live operations were not performed during this update. Keep paid-operation gates false. The [optional experiment setup](docs/PROCESSING_SETUP.md) is retained for reference; no training or client-data-upload path is part of the main workflow.
 
-## Judge-accessible hosting
+## Hosting
 
-The latest build still needs an approved persistent host. [Review the deployment plan and cost estimate](docs/HOSTING_REVIEW.md). `compose.yaml` prepares local container persistence/health checks, but Docker was unavailable on the implementation machine. Native Node production build/run is verified. No service or deployment is activated by these files.
+Vercel releases use the private hosted snapshot adapter described in [Vercel storage](docs/VERCEL_STORAGE.md). Local analysis, reviews and client handoff require no paid model. The Hobby allowance is finite: usage exhaustion can pause hosted storage. This release is a bounded hackathon deployment, not a high-throughput database design.
+
+Native persistent Node/Compose hosting remains an alternative; Docker was not available on the implementation machine. Independent user sessions and holdout annotation remain pending.
 
 ## Backend and boundaries
 
